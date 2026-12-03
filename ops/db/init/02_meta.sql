@@ -79,6 +79,15 @@ CREATE TABLE IF NOT EXISTS meta.batch_registry (
     PRIMARY KEY (source, batch_id)
 );
 
+CREATE TABLE IF NOT EXISTS meta.source_deletions (
+    source       text        NOT NULL,
+    entity       text        NOT NULL,
+    natural_key  text        NOT NULL,
+    run_id       text,
+    detected_at  timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (source, entity, natural_key)
+);
+
 CREATE TABLE IF NOT EXISTS meta.alerts (
     id          bigserial   PRIMARY KEY,
     run_id      text,

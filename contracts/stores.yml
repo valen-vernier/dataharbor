@@ -1,0 +1,31 @@
+source: erp.stores
+entity: stores
+description: Store master from the ERP database.
+primary_key: [store_id]
+watermark: updated_at
+on_drift: warn
+columns:
+  - name: store_id
+    type: string
+    required: true
+    nullable: false
+  - name: name
+    type: string
+    required: true
+    nullable: false
+  - name: city
+    type: string
+    required: true
+    nullable: true
+  - name: province
+    type: string
+    required: true
+    nullable: true
+  - name: opened_at
+    type: date
+    required: true
+    nullable: true
+  - name: is_active
+    type: boolean
+    required: true
+    nullable: true

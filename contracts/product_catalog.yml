@@ -1,0 +1,31 @@
+source: api.product_catalog
+entity: product_catalog
+description: Versioned product catalog served by the bundled mock API.
+primary_key: [product_id, valid_from]
+watermark: valid_from
+on_drift: warn
+columns:
+  - name: product_id
+    type: string
+    required: true
+    nullable: false
+  - name: sku
+    type: string
+    required: true
+    nullable: false
+  - name: name
+    type: string
+    required: true
+    nullable: false
+  - name: category
+    type: string
+    required: true
+    nullable: false
+  - name: base_price
+    type: decimal
+    required: true
+    nullable: false
+  - name: valid_from
+    type: date
+    required: true
+    nullable: false

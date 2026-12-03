@@ -1,0 +1,35 @@
+source: files.products
+entity: products
+description: Product master with category/price versions (drives SCD2).
+primary_key: [product_id, updated_at]
+watermark: updated_at
+on_drift: fail
+columns:
+  - name: product_id
+    type: string
+    required: true
+    nullable: false
+  - name: sku
+    type: string
+    required: true
+    nullable: false
+  - name: name
+    type: string
+    required: true
+    nullable: false
+  - name: category
+    type: string
+    required: true
+    nullable: false
+  - name: base_price
+    type: decimal
+    required: true
+    nullable: false
+  - name: cost_price
+    type: decimal
+    required: true
+    nullable: false
+  - name: updated_at
+    type: date
+    required: true
+    nullable: false

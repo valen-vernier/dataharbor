@@ -1,0 +1,27 @@
+source: erp.inventory_snapshot
+entity: inventory_snapshot
+description: Periodic inventory snapshot from the ERP database.
+primary_key: [snapshot_date, store_id, product_id]
+watermark: updated_at
+on_drift: warn
+columns:
+  - name: snapshot_date
+    type: date
+    required: true
+    nullable: false
+  - name: store_id
+    type: string
+    required: true
+    nullable: false
+  - name: product_id
+    type: string
+    required: true
+    nullable: false
+  - name: quantity_on_hand
+    type: integer
+    required: true
+    nullable: false
+  - name: unit_cost
+    type: decimal
+    required: true
+    nullable: false

@@ -1,0 +1,52 @@
+source: files.orders
+entity: orders
+description: Order lines; grain is order_id + line_number.
+primary_key: [order_id, line_number]
+watermark: order_date
+on_drift: fail
+allow_extra_columns: true
+columns:
+  - name: order_id
+    type: string
+    required: true
+    nullable: false
+  - name: line_number
+    type: integer
+    required: true
+    nullable: false
+  - name: order_date
+    type: date
+    required: true
+    nullable: false
+  - name: customer_id
+    type: string
+    required: true
+    nullable: true
+  - name: product_id
+    type: string
+    required: true
+    nullable: false
+  - name: store_id
+    type: string
+    required: true
+    nullable: false
+  - name: quantity
+    type: integer
+    required: true
+    nullable: false
+  - name: unit_price
+    type: decimal
+    required: true
+    nullable: false
+  - name: discount_pct
+    type: integer
+    required: true
+    nullable: true
+  - name: currency
+    type: string
+    required: true
+    nullable: false
+  - name: channel
+    type: string
+    required: true
+    nullable: true

@@ -94,8 +94,8 @@ still run pure-Python unit tests with `pytest ingestion generator`.
 | Phase | Scope | Status |
 |-------|-------|--------|
 | 0 | AGENTS, ARCHITECTURE, DATA_MODEL | done |
-| 1 | Foundations: monorepo, Compose, schemas/roles, config, CI skeleton, generator v1 + defect manifest | in progress |
-| 2 | Ingestion: extractors, contracts, profiling, idempotent raw loads, rejected rows, tests | pending |
+| 1 | Foundations: monorepo, Compose, schemas/roles, config, CI skeleton, generator v1 + defect manifest | done |
+| 2 | Ingestion: extractors, contracts, profiling, idempotent raw loads, rejected rows, tests | done |
 | 3 | dbt staging + core star schema (SCD2, inferred members, partitioned facts) | pending |
 | 4 | Marts + DQ framework (dbt tests, reconciliation, anomaly detection) + golden tests | pending |
 | 5 | Dagster orchestration, schedules, sensors, backfills, observability, alerts | pending |

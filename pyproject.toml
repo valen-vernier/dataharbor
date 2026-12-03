@@ -41,6 +41,7 @@ dev = [
   "dbt-postgres>=1.8,<2",
   "sqlfluff>=3.0,<4",
   "sqlfluff-templater-dbt>=3.0,<4",
+  "types-PyYAML>=6,<7",
 ]
 
 [project.scripts]

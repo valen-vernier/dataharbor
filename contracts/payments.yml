@@ -1,0 +1,35 @@
+source: files.payments
+entity: payments
+description: Payments; grain is payment_id.
+primary_key: [payment_id]
+watermark: payment_date
+on_drift: fail
+columns:
+  - name: payment_id
+    type: string
+    required: true
+    nullable: false
+  - name: order_id
+    type: string
+    required: true
+    nullable: false
+  - name: payment_date
+    type: date
+    required: true
+    nullable: false
+  - name: payment_method
+    type: string
+    required: true
+    nullable: false
+  - name: amount
+    type: decimal
+    required: true
+    nullable: false
+  - name: currency
+    type: string
+    required: true
+    nullable: false
+  - name: status
+    type: string
+    required: true
+    nullable: false

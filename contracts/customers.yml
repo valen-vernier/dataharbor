@@ -1,0 +1,41 @@
+source: files.customers
+entity: customers
+description: Customer master with historically versioned attributes.
+primary_key: [customer_id, updated_at]
+watermark: updated_at
+on_drift: fail
+columns:
+  - name: customer_id
+    type: string
+    required: true
+    nullable: false
+  - name: name
+    type: string
+    required: true
+    nullable: false
+    max_null_ratio: 0.0
+  - name: email
+    type: email
+    required: true
+    nullable: true
+  - name: cuit
+    type: cuit
+    required: true
+    nullable: true
+    pattern: '^\d{11}$'
+  - name: segment
+    type: string
+    required: true
+    nullable: true
+  - name: city
+    type: string
+    required: true
+    nullable: true
+  - name: province
+    type: string
+    required: true
+    nullable: true
+  - name: updated_at
+    type: date
+    required: true
+    nullable: false
