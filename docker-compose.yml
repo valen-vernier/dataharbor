@@ -1,0 +1,124 @@
+name: dataharbor
+
+x-app-env: &app-env
+  POSTGRES_DB: ${POSTGRES_DB:-dataharbor}
+  POSTGRES_USER: ${POSTGRES_USER:-postgres}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+  DH_ADMIN_URL: ${DH_ADMIN_URL:-postgresql://postgres:postgres@postgres:5432/dataharbor}
+  DH_INGEST_URL: ${DH_INGEST_URL:-postgresql://dh_ingest:ingest_pw@postgres:5432/dataharbor}
+  DH_TRANSFORM_URL: ${DH_TRANSFORM_URL:-postgresql://dh_transform:transform_pw@postgres:5432/dataharbor}
+  DH_READER_URL: ${DH_READER_URL:-postgresql://dh_reader:reader_pw@postgres:5432/dataharbor}
+  DH_API_BASE_URL: ${DH_API_BASE_URL:-http://mockapi:8099}
+  DH_API_TOKEN: ${DH_API_TOKEN:-demo-token}
+  DH_TENANT: ${DH_TENANT:-demo}
+  DH_SEED: ${DH_SEED:-42}
+  DH_ORDER_LINES: ${DH_ORDER_LINES:-25000}
+  DH_MONTHS: ${DH_MONTHS:-36}
+  DH_INCOMING_DIR: /app/data/incoming
+  DH_DATA_DIR: /app/data
+  DH_CONTRACTS_DIR: /app/contracts
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-dataharbor}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      DH_INGEST_PASSWORD: ${DH_INGEST_PASSWORD:-ingest_pw}
+      DH_TRANSFORM_PASSWORD: ${DH_TRANSFORM_PASSWORD:-transform_pw}
+      DH_READER_PASSWORD: ${DH_READER_PASSWORD:-reader_pw}
+      MB_DB_PASS: ${MB_DB_PASS:-metabase_pw}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./ops/db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  mockapi:
+    build:
+      context: .
+      dockerfile: ops/docker/pipeline/Dockerfile
+    image: dataharbor-app:local
+    command: ["python", "-m", "ops.mockapi.server", "--data", "/app/data/api/product_catalog.json"]
+    environment:
+      <<: *app-env
+    volumes:
+      - ./data:/app/data
+    ports:
+      - "8099:8099"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8099/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  pipeline:
+    build:
+      context: .
+      dockerfile: ops/docker/pipeline/Dockerfile
+    image: dataharbor-app:local
+    command: ["bash", "/app/ops/docker/pipeline/entrypoint.sh"]
+    environment:
+      <<: *app-env
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mockapi:
+        condition: service_healthy
+    restart: "no"
+
+  dagster:
+    build:
+      context: .
+      dockerfile: ops/docker/pipeline/Dockerfile
+    image: dataharbor-app:local
+    command: ["dagster", "dev", "-h", "0.0.0.0", "-p", "3001", "-f", "orchestration/definitions.py"]
+    environment:
+      <<: *app-env
+      DAGSTER_HOME: /app/.dagster
+    volumes:
+      - ./data:/app/data
+    ports:
+      - "3001:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  metabase:
+    image: metabase/metabase:latest
+    environment:
+      MB_DB_TYPE: ${MB_DB_TYPE:-postgres}
+      MB_DB_DBNAME: ${MB_DB_DBNAME:-metabase}
+      MB_DB_PORT: "5432"
+      MB_DB_USER: ${MB_DB_USER:-metabase}
+      MB_DB_PASS: ${MB_DB_PASS:-metabase_pw}
+      MB_DB_HOST: ${MB_DB_HOST:-postgres}
+      MB_SITE_NAME: ${MB_SITE_NAME:-DataHarbor}
+      MB_ADMIN_EMAIL: ${MB_ADMIN_EMAIL:-admin@dataharbor.local}
+      MB_ADMIN_PASSWORD: ${MB_ADMIN_PASSWORD:-DataHarbor123!}
+      MB_ANON_TRACKING_ENABLED: ${MB_ANON_TRACKING:-false}
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3000/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 40
+    restart: unless-stopped
+
+volumes:
+  pgdata:

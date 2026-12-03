@@ -1,0 +1,94 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dataharbor"
+version = "1.0.0"
+description = "Turnkey mini data warehouse for SMEs"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "DataHarbor" }]
+
+dependencies = [
+  "pydantic>=2.6,<3",
+  "pydantic-settings>=2.2,<3",
+  "psycopg[binary]>=3.1,<4",
+  "polars>=1.0,<2",
+  "openpyxl>=3.1,<4",
+  "httpx>=0.27,<1",
+  "tenacity>=8.2,<10",
+  "PyYAML>=6,<7",
+  "python-dateutil>=2.9,<3",
+]
+
+[project.optional-dependencies]
+generator = ["Faker>=25,<40"]
+orchestration = [
+  "dagster>=1.7,<2",
+  "dagster-postgres>=0.23,<1",
+  "dagster-webserver>=1.7,<2",
+]
+dev = [
+  "pytest>=8,<9",
+  "pytest-cov>=5,<7",
+  "ruff>=0.5,<1",
+  "mypy>=1.10,<2",
+  "Faker>=25,<40",
+  "testcontainers[postgres]>=4.5,<5",
+  "dbt-core>=1.8,<2",
+  "dbt-postgres>=1.8,<2",
+  "sqlfluff>=3.0,<4",
+  "sqlfluff-templater-dbt>=3.0,<4",
+]
+
+[project.scripts]
+dataharbor-generate = "generator.__main__:main"
+dataharbor-ingest = "ingestion.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["ingestion*", "generator*", "orchestration*"]
+
+[tool.pytest.ini_options]
+testpaths = ["ingestion/tests", "generator/tests", "tests"]
+addopts = "-q"
+markers = [
+  "integration: needs a live PostgreSQL (skipped when unavailable)",
+]
+
+[tool.coverage.run]
+source = ["ingestion", "generator"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["."]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B", "C4", "SIM", "RUF"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+"generator/tests/**" = ["S101"]
+"ingestion/tests/**" = ["S101"]
+
+[tool.mypy]
+python_version = "3.12"
+packages = ["ingestion", "generator"]
+ignore_missing_imports = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+check_untyped_defs = true
+
+[tool.sqlfluff.core]
+dialect = "postgres"
+templater = "jinja"
+max_line_length = 120
+
+[tool.sqlfluff.templater.jinja]
+apply_dbt_builtins = true
+
+[tool.sqlfluff.rules.conventions]
+capitalisation_policy = "lower"
