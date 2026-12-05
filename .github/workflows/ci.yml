@@ -22,11 +22,17 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-      - run: pip install -e ".[dev,generator]"
+      - run: pip install -e ".[dev,generator,orchestration]"
       - name: Ruff
         run: ruff check ingestion generator orchestration
       - name: Mypy
         run: mypy
+      - name: Dagster definitions
+        env:
+          DAGSTER_HOME: ${{ runner.temp }}/dagster-home
+        run: |
+          mkdir -p "$DAGSTER_HOME"
+          python -m dagster definitions validate -m orchestration.definitions
       - name: Unit tests
         run: pytest --cov --cov-report=xml --cov-report=term
       - name: Generate small dataset (artifact)
