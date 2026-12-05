@@ -373,6 +373,35 @@ def summarize(results: list[CheckResult]) -> dict[str, Any]:
     return {"status": status, "counts": counts, "checks": [r.to_dict() for r in results]}
 
 
+def persist_results(
+    meta: MetaRepository,
+    results: list[CheckResult],
+    summary: dict[str, Any],
+    *,
+    stage: str = "dq",
+    details: dict[str, Any] | None = None,
+) -> str:
+    """Persist check results and the enclosing pipeline run; return its run id."""
+    run_id = new_run_id(stage)
+    meta.start_run(run_id, stage, {"checks": len(results), **(details or {})})
+    for result in results:
+        meta.save_dq_result(
+            run_id,
+            result.check_name,
+            result.layer,
+            result.status,
+            result.observed,
+            result.expected,
+            result.details,
+        )
+    meta.finish_run(
+        run_id,
+        summary["status"],
+        details={"counts": summary["counts"], "dq_run_id": run_id, **(details or {})},
+    )
+    return run_id
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parse CLI arguments."""
     parser = argparse.ArgumentParser(description="Run DataHarbor data-quality checks.")
@@ -398,25 +427,11 @@ def main(argv: list[str] | None = None) -> int:
     summary = summarize(results)
 
     if not args.no_persist:
-        meta = MetaRepository(settings.transform_url)
-        run_id = new_run_id("dq")
-        meta.start_run(run_id, "dq", {"checks": len(results)})
-        for result in results:
-            meta.save_dq_result(
-                run_id,
-                result.check_name,
-                result.layer,
-                result.status,
-                result.observed,
-                result.expected,
-                result.details,
-            )
-        meta.finish_run(
-            run_id,
-            summary["status"],
-            details={"counts": summary["counts"], "dq_run_id": run_id},
+        summary["run_id"] = persist_results(
+            MetaRepository(settings.transform_url),
+            results,
+            summary,
         )
-        summary["run_id"] = run_id
 
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     return 0 if summary["status"] == "success" else 1
