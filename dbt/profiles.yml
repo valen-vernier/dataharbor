@@ -1,0 +1,14 @@
+dataharbor:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('POSTGRES_HOST', 'localhost') }}"
+      port: "{{ env_var('POSTGRES_PORT', '5432') | int }}"
+      user: "{{ env_var('DH_DBT_USER', 'dh_transform') }}"
+      pass: "{{ env_var('DH_DBT_PASSWORD', 'transform_pw') }}"
+      dbname: "{{ env_var('POSTGRES_DB', 'dataharbor') }}"
+      schema: staging
+      threads: 4
+      keepalives_idle: 0
+      sslmode: "{{ env_var('DH_DBT_SSLMODE', 'prefer') }}"
