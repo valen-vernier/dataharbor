@@ -35,7 +35,7 @@ Result: `PASS=167 WARN=0 ERROR=0 SKIP=0 TOTAL=167`.
 python -m pytest -o addopts="" -q
 ```
 
-Result: `53 passed`.
+Result: `58 passed` (53 pipeline/integration tests + 5 orchestration tests).
 
 The six independent source-data mart tests:
 
@@ -73,6 +73,32 @@ Result:
 
 The single warning is the expected `fact_sales_missing_dimensions` warning.
 See `docs/DATA_QUALITY.md`.
+
+## Dagster orchestration
+
+```powershell
+python -m dagster definitions validate -m orchestration.definitions
+```
+
+Result: definitions valid. The asset graph resolves 38 assets: 7 raw tables,
+3 dbt seeds, 26 dbt models, `data_quality` and `dbt_monthly_backfill`.
+
+A full local materialization of `group:raw`, `group:staging`, `group:core`,
+`group:marts`, `group:seeds` and `group:quality` completed with `RUN_SUCCESS`.
+The dbt step ran `PASS=167 WARN=0 ERROR=0 SKIP=0`, and the orchestrated DQ step
+returned `counts={"pass":13,"warn":1,"fail":0}`.
+
+Partitioned backfill for `2026-01-01`:
+
+```powershell
+python -m dagster asset materialize -m orchestration.definitions `
+  --select dbt_monthly_backfill --partition 2026-01-01
+```
+
+Result: `RUN_SUCCESS`; the backfill asset materialized in 37.36s.
+
+The raw asset writes outer run metadata with stage `orchestration.ingest`, not
+`ingest.*`, so DQ volume checks only see the seven source extraction stages.
 
 ## Sales facts
 
@@ -154,9 +180,9 @@ docker exec dh-test-pg psql -U postgres -d dataharbor -P pager=off -c "select 'r
 
 ```powershell
 python -m ruff check .
-python -m mypy ingestion tests
+python -m mypy
 python -m sqlfluff lint dbt/models --dialect postgres
 ```
 
-Results: ruff clean; mypy `Success: no issues found in 32 source files`;
+Results: ruff clean; mypy `Success: no issues found in 44 source files`;
 SQLFluff clean.
