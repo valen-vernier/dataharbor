@@ -13,6 +13,7 @@ psql -v ON_ERROR_STOP=1 \
      -v ingest_pw="$INGEST_PW" \
      -v transform_pw="$TRANSFORM_PW" \
      -v reader_pw="$READER_PW" \
+     -v metabase_pw="$METABASE_PW" \
      --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<'SQL'
 SELECT 'CREATE ROLE dh_ingest LOGIN PASSWORD ' || quote_literal(:'ingest_pw')
 WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'dh_ingest')\gexec
@@ -38,9 +39,9 @@ GRANT USAGE ON SCHEMA raw, meta, erp TO dh_ingest;
 GRANT SELECT ON ALL TABLES IN SCHEMA erp TO dh_ingest;
 GRANT CREATE ON SCHEMA raw, meta TO dh_ingest;
 
--- Transformation owns staging/core/marts/bi and can write DQ results to meta.
+-- Transformation owns staging/core/marts/bi, reads raw, writes DQ results to meta.
 GRANT USAGE, CREATE ON SCHEMA staging, core, marts, bi TO dh_transform;
-GRANT USAGE ON SCHEMA meta TO dh_transform;
+GRANT USAGE ON SCHEMA raw, meta TO dh_transform;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA meta TO dh_transform;
 
 -- BI reader is strictly read-only.
@@ -50,6 +51,12 @@ GRANT SELECT ON ALL TABLES IN SCHEMA core, marts, bi, meta TO dh_reader;
 -- Future objects inherit the same grants.
 ALTER DEFAULT PRIVILEGES FOR ROLE dh_ingest IN SCHEMA raw, meta
   GRANT SELECT ON TABLES TO dh_transform;
+ALTER DEFAULT PRIVILEGES FOR ROLE dh_ingest IN SCHEMA meta
+  GRANT INSERT, UPDATE, DELETE ON TABLES TO dh_transform;
+ALTER DEFAULT PRIVILEGES FOR ROLE dh_ingest IN SCHEMA meta
+  GRANT SELECT ON TABLES TO dh_reader;
+ALTER DEFAULT PRIVILEGES FOR ROLE dh_ingest IN SCHEMA meta
+  GRANT USAGE, SELECT ON SEQUENCES TO dh_transform, dh_reader;
 ALTER DEFAULT PRIVILEGES FOR ROLE dh_ingest IN SCHEMA raw
   GRANT SELECT ON TABLES TO dh_reader;
 ALTER DEFAULT PRIVILEGES FOR ROLE dh_transform IN SCHEMA staging, core, marts, bi

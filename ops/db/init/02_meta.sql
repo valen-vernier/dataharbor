@@ -102,6 +102,12 @@ CREATE TABLE IF NOT EXISTS meta.alerts (
 
 RESET ROLE;
 
+-- Tables were created after the grants in 01_roles.sh, so re-apply them and
+-- cover the bigserial sequences used by the DQ/observability tables.
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA meta TO dh_transform;
+GRANT SELECT ON ALL TABLES IN SCHEMA meta TO dh_reader;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA meta TO dh_transform, dh_reader;
+
 -- Mock ERP source tables (owned by postgres; ingestion reads them).
 CREATE SCHEMA IF NOT EXISTS erp;
 
