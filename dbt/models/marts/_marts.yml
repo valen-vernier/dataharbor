@@ -1,0 +1,196 @@
+version: 2
+
+models:
+  - name: mart_sales_daily
+    description: Daily revenue, margin and order metrics per store.
+    columns:
+      - name: order_date
+        data_tests: [not_null]
+      - name: date_sk
+        data_tests: [not_null]
+      - name: store_sk
+        data_tests: [not_null]
+      - name: revenue
+        data_tests: [not_null]
+      - name: revenue_ars
+        data_tests: [not_null]
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [date_sk, store_sk]
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          min_value: 1
+
+  - name: mart_sales_monthly
+    description: Monthly revenue and margin per store, in ARS and USD.
+    columns:
+      - name: month_yyyymm
+        data_tests: [not_null]
+      - name: month_sort
+        data_tests: [not_null]
+      - name: store_sk
+        data_tests: [not_null]
+      - name: revenue
+        data_tests: [not_null]
+      - name: revenue_ars
+        data_tests: [not_null]
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [month_yyyymm, store_sk]
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          min_value: 1
+
+  - name: mart_product_margin
+    description: Monthly revenue, cost and margin per product.
+    columns:
+      - name: product_id
+        data_tests: [not_null]
+      - name: month_yyyymm
+        data_tests: [not_null]
+      - name: revenue
+        data_tests: [not_null]
+      - name: cost
+        data_tests: [not_null]
+      - name: margin
+        data_tests: [not_null]
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [product_id, month_yyyymm]
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          min_value: 1
+
+  - name: mart_product_abc
+    description: ABC classification of products by cumulative revenue.
+    columns:
+      - name: product_id
+        data_tests: [not_null, unique]
+      - name: revenue
+        data_tests: [not_null]
+      - name: abc_class
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ["A", "B", "C"]
+      - name: cumulative_share
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 1
+    data_tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          min_value: 1
+
+  - name: mart_customer_rfm
+    description: RFM scores (1-5) and Spanish segment per purchasing customer.
+    columns:
+      - name: customer_id
+        data_tests: [not_null, unique]
+      - name: recency_days
+        data_tests: [not_null]
+      - name: frequency
+        data_tests: [not_null]
+      - name: monetary
+        data_tests: [not_null]
+      - name: recency_score
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 1
+              max_value: 5
+      - name: frequency_score
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 1
+              max_value: 5
+      - name: monetary_score
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 1
+              max_value: 5
+      - name: rfm_total
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 3
+              max_value: 15
+      - name: segment_label
+        data_tests:
+          - not_null
+          - accepted_values:
+              values:
+                - "Campeones"
+                - "Leales"
+                - "Recién llegados"
+                - "Prometedores"
+                - "En riesgo"
+                - "Necesitan atención"
+                - "Perdidos"
+                - "Otros"
+    data_tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          min_value: 1
+
+  - name: mart_cohort_retention
+    description: Monthly retention matrix by first-purchase cohort (0-12 months).
+    columns:
+      - name: cohort_month
+        data_tests: [not_null]
+      - name: cohort_size
+        data_tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 1
+      - name: month_offset
+        data_tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 12
+      - name: retention_pct
+        data_tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 1
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [cohort_month, month_offset]
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          min_value: 1
+
+  - name: mart_sales_currency
+    description: Monthly share of revenue denominated in ARS vs USD.
+    columns:
+      - name: month_yyyymm
+        data_tests: [not_null, unique]
+      - name: revenue_ars
+        data_tests: [not_null]
+      - name: usd_share
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 1
+    data_tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          min_value: 1
+
+  - name: mart_inventory
+    description: Latest stock per product and store with a reorder flag.
+    columns:
+      - name: product_id
+        data_tests: [not_null]
+      - name: store_id
+        data_tests: [not_null]
+      - name: snapshot_date
+        data_tests: [not_null]
+      - name: quantity_on_hand
+        data_tests: [not_null]
+      - name: inventory_value
+        data_tests: [not_null]
+      - name: needs_reorder
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: [true, false]
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [product_id, store_id]
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          min_value: 1
