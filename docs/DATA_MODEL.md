@@ -86,12 +86,17 @@ A unique constraint on `(_source, _batch_id, _row_hash)` makes reloads a no-op.
 - Partitioned monthly by `order_date` (range partition).
 - Foreign keys: `date_sk`, `customer_sk`, `product_sk`, `store_sk`,
   `currency_sk`.
+- Business key: `order_line_id = order_id || ':' || line_number`.
 - Measures: `quantity`, `unit_price`, `discount_pct`, `gross_amount`,
   `net_amount`, `cost_amount`, `margin_amount`, `fx_rate_to_ars`,
   `amount_ars`, `amount_usd`.
+- Quality flags: `is_negative_quantity`, `is_price_outlier` (unit price,
+  normalized to ARS, deviates more than 50% from the product base price at
+  `order_date`), `is_missing_customer`, `is_missing_product`,
+  `is_missing_fx_rate`.
 - Late-arriving dimensions resolve to the inferred member (`-1`); the order
-  line is still loaded and flagged in `meta.rejected_rows` as
-  `LATE_ARRIVING_DIMENSION` (warning, not drop).
+  line is still loaded and flagged with `is_missing_customer` /
+  `is_missing_product` (warning, not drop).
 - SCD2: the customer/product version is chosen by the version valid at
   `order_date`.
 
@@ -117,8 +122,9 @@ A unique constraint on `(_source, _batch_id, _row_hash)` makes reloads a no-op.
 - `fact_sales.amount_ars = net_amount * fx_rate_to_ars` when the sale currency
   is ARS and rate is 1; when USD, the USD→ARS rate for the order date applies.
 - `amount_usd = amount_ars / rate_usd_ars` using the same date's USD rate.
-- Missing rate falls back to the most recent prior rate; if none exists, the
-  row is rejected with reason `MISSING_FX_RATE`.
+- Missing rate falls back to the most recent prior rate; if none exists,
+  `fx_rate_to_ars` defaults to `1.0`, the row is flagged with
+  `is_missing_fx_rate`, and a DQ alert is raised (no silent data loss).
 
 ## 6. Marts
 
