@@ -35,6 +35,7 @@ python -m ingestion --all
 echo "==> Building dbt models"
 cd /app/dbt
 dbt deps --profiles-dir .
+dbt run-operation create_fact_tables --profiles-dir .
 dbt build --profiles-dir .
 
 echo "==> Running Python data-quality checks"

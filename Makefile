@@ -34,6 +34,10 @@ generate: ## Generate the demo dataset (small, ${DH_ORDER_LINES:-25000} lines)
 generate-full: ## Generate ~1M order lines
 	$(PY) -m generator --order-lines 1000000 --months 36
 
+.PHONY: seeds
+seeds: ## Regenerate dbt reference seeds (currencies, synthetic FX, AR holidays)
+	$(PY) -m generator.seeds --out dbt/seeds
+
 .PHONY: ingest
 ingest: ## Run ingestion for all demo sources
 	$(PY) -m ingestion --all
@@ -43,8 +47,8 @@ dbt-deps: ## Install dbt packages
 	cd dbt && dbt deps --profiles-dir .
 
 .PHONY: dbt
-dbt: ## dbt deps + build
-	cd dbt && dbt deps --profiles-dir . && dbt build --profiles-dir .
+dbt: ## dbt deps + create partitioned fact tables + build
+	cd dbt && dbt deps --profiles-dir . && dbt run-operation create_fact_tables --profiles-dir . && dbt build --profiles-dir .
 
 .PHONY: dbt-snapshot
 dbt-snapshot: ## Run dbt snapshots only
@@ -55,7 +59,7 @@ dbt-docs: ## Generate dbt docs
 	cd dbt && dbt docs generate --profiles-dir .
 
 .PHONY: pipeline
-pipeline: generate ingest dbt dbt-docs ## End-to-end local pipeline
+pipeline: generate ingest seeds dbt dbt-docs ## End-to-end local pipeline
 	$(PY) -m ingestion.dq --all || true
 
 .PHONY: smoke
