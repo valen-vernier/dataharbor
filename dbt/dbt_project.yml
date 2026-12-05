@@ -1,0 +1,57 @@
+name: "dataharbor"
+version: "1.0.0"
+config-version: 2
+
+profile: "dataharbor"
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+snapshot-paths: ["snapshots"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+analysis-paths: ["analyses"]
+
+target-path: "target"
+clean-targets: ["target", "dbt_packages", "logs"]
+
+vars:
+  date_start: "2020-01-01"
+  date_end: "2029-12-31"
+  fact_start: "2020-01-01"
+  fact_end: "2029-12-01"
+  usd_currency: "USD"
+  cohort_months: 12
+
+models:
+  dataharbor:
+    staging:
+      +schema: staging
+      +materialized: view
+      +tags: ["staging"]
+    core:
+      +schema: core
+      +materialized: table
+      +tags: ["core"]
+    marts:
+      +schema: marts
+      +materialized: table
+      +tags: ["marts"]
+
+seeds:
+  dataharbor:
+    +schema: staging
+    +quote_columns: false
+    arg_holidays:
+      +column_types:
+        date: date
+        holiday_name: text
+    exchange_rates:
+      +column_types:
+        date: date
+        currency_code: text
+        rate_to_ars: numeric(18, 6)
+    currencies:
+      +column_types:
+        currency_code: text
+        currency_name: text
+        symbol: text

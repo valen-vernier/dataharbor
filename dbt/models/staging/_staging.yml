@@ -1,0 +1,57 @@
+version: 2
+
+models:
+  - name: stg_files__customers
+    columns:
+      - name: customer_id
+        data_tests: [not_null]
+      - name: valid_from
+        data_tests: [not_null]
+  - name: stg_files__products
+    columns:
+      - name: product_id
+        data_tests: [not_null]
+      - name: valid_from
+        data_tests: [not_null]
+  - name: stg_files__orders
+    columns:
+      - name: order_line_id
+        data_tests: [not_null, unique]
+      - name: order_date
+        data_tests: [not_null]
+  - name: stg_files__payments
+    columns:
+      - name: payment_id
+        data_tests: [not_null, unique]
+  - name: stg_erp__stores
+    columns:
+      - name: store_id
+        data_tests: [not_null, unique]
+  - name: stg_erp__inventory_snapshot
+    columns:
+      - name: snapshot_date
+        data_tests: [not_null]
+      - name: store_id
+        data_tests: [not_null]
+      - name: product_id
+        data_tests: [not_null]
+  - name: stg_api__product_catalog
+    columns:
+      - name: product_id
+        data_tests: [not_null]
+  - name: stg_products__versions
+    columns:
+      - name: product_id
+        data_tests: [not_null]
+      - name: valid_from
+        data_tests: [not_null]
+  - name: stg_seed__exchange_rates_daily
+    columns:
+      - name: date
+        data_tests: [not_null]
+      - name: currency_code
+        data_tests: [not_null]
+  - name: stg_seed__holidays
+    columns:
+      - name: holiday_date
+        data_tests: [not_null, unique]
