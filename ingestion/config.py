@@ -46,6 +46,15 @@ class Settings(BaseSettings):
         default=7, validation_alias="DH_RECONCILIATION_EVERY"
     )
 
+    smtp_host: str = Field(default="", validation_alias="DH_SMTP_HOST")
+    smtp_port: int = Field(default=587, validation_alias="DH_SMTP_PORT")
+    smtp_user: str = Field(default="", validation_alias="DH_SMTP_USER")
+    smtp_password: str = Field(default="", validation_alias="DH_SMTP_PASSWORD")
+    alert_email_to: str = Field(default="", validation_alias="DH_ALERT_EMAIL_TO")
+    alert_webhook_url: str = Field(default="", validation_alias="DH_ALERT_WEBHOOK_URL")
+    telegram_bot_token: str = Field(default="", validation_alias="DH_TELEGRAM_BOT_TOKEN")
+    telegram_chat_id: str = Field(default="", validation_alias="DH_TELEGRAM_CHAT_ID")
+
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:

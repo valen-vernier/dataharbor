@@ -29,6 +29,7 @@ orchestration = [
   "dagster>=1.7,<2",
   "dagster-postgres>=0.23,<1",
   "dagster-webserver>=1.7,<2",
+  "protobuf>=5,<6",
 ]
 dev = [
   "pytest>=8,<9",
@@ -77,7 +78,7 @@ ignore = ["E501"]
 
 [tool.mypy]
 python_version = "3.12"
-packages = ["ingestion", "generator"]
+packages = ["ingestion", "generator", "orchestration"]
 ignore_missing_imports = true
 warn_unused_ignores = true
 warn_redundant_casts = true
