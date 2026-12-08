@@ -59,7 +59,10 @@ final as (
         r.revenue_rank,
         r.total_revenue,
         round(r.revenue / nullif(r.total_revenue, 0), 4) as revenue_share,
-        round(r.cumulative_revenue / nullif(r.total_revenue, 0), 4) as cumulative_share,
+        greatest(
+            least(round(r.cumulative_revenue / nullif(r.total_revenue, 0), 4), 1),
+            0
+        ) as cumulative_share,
         case
             when r.preceding_revenue / nullif(r.total_revenue, 0) < 0.80 then 'A'
             when r.preceding_revenue / nullif(r.total_revenue, 0) < 0.95 then 'B'

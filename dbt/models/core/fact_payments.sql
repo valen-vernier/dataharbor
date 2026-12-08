@@ -20,8 +20,11 @@ with payments as (
 
 orders as (
 
-    select distinct order_id, customer_id
+    select
+        order_id,
+        min(customer_id) as customer_id
     from {{ ref('stg_files__orders') }}
+    group by order_id
 
 ),
 
