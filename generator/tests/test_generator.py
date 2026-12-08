@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import random
 from pathlib import Path
 
 from generator.config import GenerateConfig
-from generator.generate import DEFECTS, generate, valid_cuit
+from generator.generate import DEFECTS, _order_unit_price, generate, valid_cuit
 
 
 def _config(tmp_path: Path, seed: int = 7) -> GenerateConfig:
@@ -61,6 +62,21 @@ def test_resent_file_is_identical(tmp_path: Path) -> None:
     assert _checksum(resend[0]) == _checksum(original)
 
 
+def test_regeneration_removes_stale_generated_files(tmp_path: Path) -> None:
+    config = _config(tmp_path)
+    config.ensure_dirs()
+    stale_order = config.incoming_dir / "orders_2099-01.csv"
+    stale_resend = config.incoming_dir / "orders_2099-01_resend.csv"
+    stale_order.write_text("stale\n", encoding="utf-8")
+    stale_resend.write_text("stale\n", encoding="utf-8")
+
+    generate(config)
+
+    assert not stale_order.exists()
+    assert not stale_resend.exists()
+    assert len(list(config.incoming_dir.glob("orders_*_resend.csv"))) == 1
+
+
 def test_invalid_cuit_checksum_is_actually_invalid(tmp_path: Path) -> None:
     generate(_config(tmp_path))
     payload = json.loads((tmp_path / "manifest.json").read_text(encoding="utf-8"))
@@ -96,6 +112,13 @@ def test_valid_cuit_helper() -> None:
         check = 11 - (total % 11)
         check = 0 if check == 11 else 9 if check == 10 else check
         assert digits[10] == check
+
+
+def test_usd_price_outliers_survive_currency_conversion() -> None:
+    for factor in (0.001, 50.0, 80.0):
+        price = _order_unit_price(31_650.0, "USD", factor)
+        assert math.isclose(price * 1_000.0, 31_650.0 * factor)
+        assert math.isclose(_order_unit_price(31_650.0, "ARS", factor), 31_650.0 * factor)
 
 
 def test_generation_is_deterministic(tmp_path: Path) -> None:
