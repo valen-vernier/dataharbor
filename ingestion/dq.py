@@ -85,6 +85,33 @@ def evaluate_volume(
     )
 
 
+def evaluate_freshness(
+    loaded_at: datetime,
+    *,
+    now: datetime,
+    freshness_hours: int = 24,
+) -> CheckResult:
+    """Grade the age of the latest fact load against the freshness threshold."""
+    if loaded_at.tzinfo is None:
+        loaded_at = loaded_at.replace(tzinfo=UTC)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=UTC)
+    hours = (now - loaded_at).total_seconds() / 3600
+    if hours <= freshness_hours:
+        status = "pass"
+    elif hours <= freshness_hours * 3:
+        status = "warn"
+    else:
+        status = "fail"
+    return CheckResult(
+        check_name="fact_sales_freshness",
+        layer="core",
+        status=status,
+        observed=f"age_hours={hours:.1f}",
+        expected=f"age_hours <= {freshness_hours}",
+    )
+
+
 def _status_for_ratio(value: float, warn: float, fail: float) -> str:
     if value > fail:
         return "fail"
@@ -241,22 +268,10 @@ class DataQualityRunner:
             )
         if isinstance(loaded, str):
             loaded = datetime.fromisoformat(loaded)
-        if loaded.tzinfo is None:
-            loaded = loaded.replace(tzinfo=UTC)
-        age = datetime.now(UTC) - loaded
-        hours = age.total_seconds() / 3600
-        if hours <= self.thresholds.freshness_hours:
-            status = "pass"
-        elif hours <= self.thresholds.freshness_hours * 3:
-            status = "warn"
-        else:
-            status = "fail"
-        return CheckResult(
-            check_name="fact_sales_freshness",
-            layer="core",
-            status=status,
-            observed=f"age_hours={hours:.1f}",
-            expected=f"age_hours <= {self.thresholds.freshness_hours}",
+        return evaluate_freshness(
+            loaded,
+            now=datetime.now(UTC),
+            freshness_hours=self.thresholds.freshness_hours,
         )
 
     def check_mart_reconciliation(self) -> CheckResult:

@@ -2,7 +2,26 @@
 
 from __future__ import annotations
 
-from ingestion.dq import CheckResult, evaluate_volume, summarize
+from datetime import UTC, datetime, timedelta
+
+from ingestion.dq import CheckResult, evaluate_freshness, evaluate_volume, summarize
+
+
+def _freshness(hours: float) -> CheckResult:
+    now = datetime(2026, 12, 7, 12, 0, tzinfo=UTC)
+    return evaluate_freshness(now - timedelta(hours=hours), now=now, freshness_hours=24)
+
+
+def test_freshness_passes_at_threshold() -> None:
+    assert _freshness(24).status == "pass"
+
+
+def test_freshness_warns_when_older_than_threshold() -> None:
+    assert _freshness(25).status == "warn"
+
+
+def test_freshness_fails_when_older_than_three_times_threshold() -> None:
+    assert _freshness(73).status == "fail"
 
 
 def test_volume_needs_minimum_history() -> None:
