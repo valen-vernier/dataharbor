@@ -1,8 +1,45 @@
 # Project facts
 
-Verified against the local demo dataset (seed `42`, 3,000 order lines) on the
-`dh-test-pg` database at port `55432`. Re-run the commands after changing the
-generator, dbt models, or ingestion code; do not edit the numbers by hand.
+Verified against the local demo dataset on the `dh-test-pg` database at port
+`55432`. Re-run the commands after changing the generator, ingestion, dbt models,
+or test fixtures; do not edit the numbers by hand.
+
+## Dataset sizes
+
+The local warehouse and the GitHub Actions integration job use the same
+deterministic dataset. The date is pinned so the independent golden snapshot and
+the dbt output are reproducible.
+
+| Context | Order lines | Months | Start | End | Seed | Orders | Payments | Customer rows | Product rows | Inventory rows |
+|---------|------------:|-------:|-------|-----|-----:|-------:|---------:|--------------:|-------------:|---------------:|
+| Local warehouse / CI integration | 3,000 | 12 | 2026-01-01 | 2026-12-07 | 42 | 1,560 | 1,867 | 5,945 | 1,143 | 21,600 |
+| CI Python artifact | 2,000 | 12 | generated at run time | generated at run time | 42 | not measured | not measured | not measured | not measured | not measured |
+| Docker Compose smoke defaults | 25,000 | 36 | generated at run time | generated at run time | 42 | 13,032 | 15,597 | 5,952 | 1,166 | 21,600 |
+
+The 3,000-line dataset is generated with:
+
+```powershell
+python -m generator --order-lines 3000 --months 12 --end-date 2026-12-07 --out-dir data
+```
+
+The CI integration job uses the same command with `--end-date 2026-12-07`.
+`DH_END_DATE` is optional in Compose and the Makefile; leaving it empty keeps the
+default of `date.today()`.
+
+## Docker Compose smoke
+
+Verified on 2026-12-08 with the Compose defaults (25,000 order lines / 36
+months / seed 42) and a fresh PostgreSQL volume. Ports were overridden to avoid
+the local demo services; the images and pipeline commands were the normal ones.
+The pipeline exit code was `0`.
+
+- dbt: `PASS=167 WARN=0 ERROR=0 SKIP=0 TOTAL=167`.
+- Metabase: `database=2 collection=5 cards=17 dashboards=5`.
+- DQ: `13 pass, 1 warn, 0 fail`; the expected warning was
+  `fact_sales_missing_dimensions flagged=276 total=25000` (1.104%).
+- `core.fact_sales`: 25,000 rows, revenue `1,597,372,536.97`, revenue ARS
+  `1,780,938,459.08`, revenue USD `2,661,747.55`.
+- `core.fact_payments`: 15,597 rows; `marts.mart_sales_daily`: 8,194 rows.
 
 ## Environment used
 
@@ -23,6 +60,8 @@ $env:DH_API_TOKEN="demo-token"
 
 ## dbt build
 
+Dataset: 3,000 order lines / 12 months / seed 42 / end date 2026-12-07.
+
 ```powershell
 python -m dbt.cli.main build --project-dir dbt --profiles-dir dbt
 ```
@@ -31,35 +70,45 @@ Result: `PASS=167 WARN=0 ERROR=0 SKIP=0 TOTAL=167`.
 
 ## Python and integration tests
 
+Dataset: 3,000 order lines / 12 months / seed 42 / end date 2026-12-07.
+
 ```powershell
 python -m pytest -o addopts="" -q
 ```
 
-Result: `58 passed` (53 pipeline/integration tests + 5 orchestration tests).
-
-The six independent source-data mart tests:
+Result: `59 passed, 17 skipped`.
 
 ```powershell
-python -m pytest tests/test_marts_independent.py -o addopts="" -q
+python -m pytest -m integration -o addopts="" -q
 ```
 
-Result: `6 passed`.
+Result: `18 passed, 58 deselected`.
 
-Covered by independent calculations:
+The independent mart suite runs against the generated source files, not the
+warehouse:
+
+```powershell
+python -m pytest -m integration tests/test_marts_independent.py -o addopts="" -q
+```
+
+Result: `9 passed`. Eight of eight marts are independently verified:
 
 - `marts.mart_sales_daily`
 - `marts.mart_sales_monthly`
+- `marts.mart_sales_currency`
 - `marts.mart_product_margin`
 - `marts.mart_product_abc`
 - `marts.mart_customer_rfm`
 - `marts.mart_cohort_retention`
-
-Not covered by independent calculations (covered by dbt/reconciliation checks):
-
-- `marts.mart_sales_currency`
 - `marts.mart_inventory`
 
+The ninth test verifies that `tests/golden/marts.json` is produced by the
+independent Python calculation in `tests/independent_marts.py`, not by the dbt
+output.
+
 ## Data quality
+
+Dataset: 3,000 order lines / 12 months / seed 42 / end date 2026-12-07.
 
 ```powershell
 python -m ingestion.dq --all
@@ -71,36 +120,28 @@ Result:
 {"status": "success", "counts": {"pass": 13, "warn": 1, "fail": 0}}
 ```
 
-The single warning is the expected `fact_sales_missing_dimensions` warning.
-See `docs/DATA_QUALITY.md`.
+The single warning is `fact_sales_missing_dimensions`: `flagged=36 total=3000`
+(36 missing customers, 0 missing products). This is the seeded
+`missing_customer_order` defect (`22` orders in the manifest). See
+`docs/DATA_QUALITY.md`.
 
 ## Dagster orchestration
+
+Dataset: 3,000 order lines / 12 months / seed 42 / end date 2026-12-07.
 
 ```powershell
 python -m dagster definitions validate -m orchestration.definitions
 ```
 
-Result: definitions valid. The asset graph resolves 38 assets: 7 raw tables,
-3 dbt seeds, 26 dbt models, `data_quality` and `dbt_monthly_backfill`.
-
-A full local materialization of `group:raw`, `group:staging`, `group:core`,
-`group:marts`, `group:seeds` and `group:quality` completed with `RUN_SUCCESS`.
-The dbt step ran `PASS=167 WARN=0 ERROR=0 SKIP=0`, and the orchestrated DQ step
-returned `counts={"pass":13,"warn":1,"fail":0}`.
-
-Partitioned backfill for `2026-01-01`:
-
-```powershell
-python -m dagster asset materialize -m orchestration.definitions `
-  --select dbt_monthly_backfill --partition 2026-01-01
-```
-
-Result: `RUN_SUCCESS`; the backfill asset materialized in 37.36s.
-
-The raw asset writes outer run metadata with stage `orchestration.ingest`, not
-`ingest.*`, so DQ volume checks only see the seven source extraction stages.
+Result: validation successful. The definitions expose 38 named asset specs:
+7 raw tables, 3 dbt seeds, 26 dbt models, `data_quality` and
+`dbt_monthly_backfill`. Jobs: `daily_pipeline`, `monthly_dbt_backfill`.
+Schedules: `daily_pipeline_schedule`. Sensors: `incoming_file_sensor`,
+`pipeline_failure_alerts`.
 
 ## Sales facts
+
+Dataset: 3,000 order lines / 12 months / seed 42 / end date 2026-12-07.
 
 ```powershell
 docker exec dh-test-pg psql -U postgres -d dataharbor -P pager=off -c "select count(*) as rows, round(sum(net_amount), 2) as revenue, round(sum(amount_ars), 2) as revenue_ars, count(*) filter (where is_price_outlier) as price_outliers, count(*) filter (where is_negative_quantity) as negative_quantity, count(*) filter (where is_missing_customer) as missing_customer from core.fact_sales;"
@@ -109,13 +150,15 @@ docker exec dh-test-pg psql -U postgres -d dataharbor -P pager=off -c "select co
 | Metric | Value |
 |--------|------:|
 | `core.fact_sales` rows | 3,000 |
-| Revenue | 237,384,408.65 |
-| Revenue ARS | 43,463,234,341.26 |
-| Price outliers | 20 |
+| Revenue | 166,065,134.97 |
+| Revenue ARS | 175,521,074.93 |
+| Price outliers | 25 |
 | Negative-quantity lines | 19 |
-| Missing-customer lines | 37 |
+| Missing-customer lines | 36 |
 
 ## Row counts by layer
+
+Dataset: 3,000 order lines / 12 months / seed 42 / end date 2026-12-07.
 
 PostgreSQL command:
 
@@ -127,26 +170,26 @@ docker exec dh-test-pg psql -U postgres -d dataharbor -P pager=off -c "select 'r
 
 | Relation | Rows |
 |----------|-----:|
-| `raw.customers` | 5,940 |
-| `raw.products` | 1,145 |
+| `raw.customers` | 5,945 |
+| `raw.products` | 1,143 |
 | `raw.orders` | 3,000 |
-| `raw.payments` | 1,886 |
+| `raw.payments` | 1,867 |
 | `raw.stores` | 12 |
 | `raw.inventory_snapshot` | 21,600 |
-| `raw.product_catalog` | 1,145 |
+| `raw.product_catalog` | 1,143 |
 
 ### Staging
 
 | Relation | Rows |
 |----------|-----:|
-| `staging.stg_api__product_catalog` | 1,145 |
+| `staging.stg_api__product_catalog` | 1,143 |
 | `staging.stg_erp__inventory_snapshot` | 21,600 |
 | `staging.stg_erp__stores` | 12 |
-| `staging.stg_files__customers` | 5,940 |
+| `staging.stg_files__customers` | 5,945 |
 | `staging.stg_files__orders` | 3,000 |
-| `staging.stg_files__payments` | 1,886 |
-| `staging.stg_files__products` | 1,145 |
-| `staging.stg_products__versions` | 1,145 |
+| `staging.stg_files__payments` | 1,867 |
+| `staging.stg_files__products` | 1,143 |
+| `staging.stg_products__versions` | 1,143 |
 | `staging.stg_seed__exchange_rates_daily` | 7,306 |
 | `staging.stg_seed__holidays` | 149 |
 
@@ -155,34 +198,54 @@ docker exec dh-test-pg psql -U postgres -d dataharbor -P pager=off -c "select 'r
 | Relation | Rows |
 |----------|-----:|
 | `core.dim_currency` | 2 |
-| `core.dim_customer` | 5,941 |
+| `core.dim_customer` | 5,946 |
 | `core.dim_date` | 3,653 |
-| `core.dim_product` | 1,146 |
+| `core.dim_product` | 1,144 |
 | `core.dim_store` | 13 |
 | `core.fact_inventory_snapshot` | 21,600 |
-| `core.fact_payments` | 1,886 |
+| `core.fact_payments` | 1,867 |
 | `core.fact_sales` | 3,000 |
 
 ### Marts
 
 | Relation | Rows |
 |----------|-----:|
-| `marts.mart_sales_daily` | 1,244 |
+| `marts.mart_sales_daily` | 1,263 |
 | `marts.mart_sales_monthly` | 144 |
-| `marts.mart_product_margin` | 2,595 |
-| `marts.mart_product_abc` | 785 |
-| `marts.mart_customer_rfm` | 1,207 |
-| `marts.mart_cohort_retention` | 156 |
 | `marts.mart_sales_currency` | 12 |
+| `marts.mart_product_margin` | 2,592 |
+| `marts.mart_product_abc` | 781 |
+| `marts.mart_customer_rfm` | 1,208 |
+| `marts.mart_cohort_retention` | 156 |
 | `marts.mart_inventory` | 8,789 |
 
 ## Static checks
+
+Dataset: 3,000 order lines / 12 months / seed 42 / end date 2026-12-07.
 
 ```powershell
 python -m ruff check .
 python -m mypy
 python -m sqlfluff lint dbt/models --dialect postgres
+python -m pip check
 ```
 
-Results: ruff clean; mypy `Success: no issues found in 44 source files`;
-SQLFluff clean.
+Results: ruff clean; mypy `Success: no issues found in 52 source files`;
+SQLFluff clean; pip check clean.
+
+## Current-date checks
+
+The pinned generation date does not bypass any check:
+
+- `ingestion.dq.evaluate_freshness` is covered by tests for `pass` at 24h,
+  `warn` at 25h and `fail` at 73h.
+- `ingestion.dq.evaluate_volume` is covered by tests for insufficient history,
+  stable history, a spike and a drop.
+- `core.fact_sales` freshness uses `_loaded_at` written at load time, so it is
+  independent of the generated order dates.
+- `marts.mart_customer_rfm` derives its reference date from the dataset, not the
+  wall clock.
+- dbt source freshness is configured on `_loaded_at` (warn after 24h, error
+  after 72h). It was executed locally against the 7 raw sources and passed
+  7/7; because `_loaded_at` is the ingestion timestamp, the generated-date pin
+  cannot make stale inputs pass.

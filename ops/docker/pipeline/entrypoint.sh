@@ -20,11 +20,16 @@ for attempt in range(60):
 PY
 
 echo "==> Generating synthetic dataset"
+END_DATE_ARGS=()
+if [[ -n "${DH_END_DATE:-}" ]]; then
+  END_DATE_ARGS+=(--end-date "${DH_END_DATE}")
+fi
 python -m generator \
   --order-lines "${DH_ORDER_LINES:-25000}" \
   --months "${DH_MONTHS:-36}" \
   --seed "${DH_SEED:-42}" \
-  --out-dir /app/data
+  --out-dir /app/data \
+  "${END_DATE_ARGS[@]}"
 
 echo "==> Seeding mock ERP"
 python -m generator.load_erp --erp-dir /app/data/erp
@@ -43,6 +48,6 @@ cd /app
 python -m ingestion.dq --all
 
 echo "==> Refreshing BI read-only views / dashboard provisioning"
-python -m bi.provision --all || echo "warning: BI provisioning skipped"
+python -m bi.provision --all
 
 echo "==> Demo pipeline finished"

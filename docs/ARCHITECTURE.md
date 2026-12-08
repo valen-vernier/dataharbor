@@ -139,7 +139,7 @@ duration per stage. Structured JSON logs go to stdout.
 
 - Secrets only from environment; `.env` is ignored.
 - Least-privilege roles: `dh_ingest` (writer on raw/meta), `dh_transform`
-  (writer on staging/core/marts), `dh_reader` (read-only, used by BI).
+  (writer on staging/core/marts/bi), `dh_reader` (read-only, used by BI).
 - Multi-tenancy by **schema set per client** (see
   `docs/adr/0002-multi-tenancy.md`). The bootstrap script creates a schema set
   and roles for a new client; the default demo tenant is `demo`.
@@ -153,7 +153,8 @@ Each significant decision has an ADR in `docs/adr/`:
 - `0003-partitioning-and-indexes.md` — monthly range partitions, BRIN + composite.
 - `0004-mock-rest-source.md` — bundled mock API, no real third-party claims.
 - `0005-metabase-agpl.md` — AGPL implications of shipping Metabase.
-- `0006-license.md` — project license choice.
+- `0006-scd2-strategy.md` — SCD2 for customer and product history.
+- `0007-protobuf-dagster-dbt.md` — protobuf pin shared by Dagster and dbt.
 
 ## 10. What "done" means
 

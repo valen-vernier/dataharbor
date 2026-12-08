@@ -24,7 +24,7 @@ jobs:
           cache: pip
       - run: pip install -e ".[dev,generator,orchestration]"
       - name: Ruff
-        run: ruff check ingestion generator orchestration
+        run: ruff check ingestion generator orchestration bi ops tests
       - name: Mypy
         run: mypy
       - name: Dagster definitions
@@ -107,6 +107,13 @@ jobs:
       DH_API_TOKEN: demo-token
       DH_ORDER_LINES: "3000"
       DH_MONTHS: "12"
+      DH_METABASE_URL: http://localhost:3000
+      DH_METABASE_DB_HOST: localhost
+      DH_METABASE_DB_PORT: "5432"
+      MB_ADMIN_EMAIL: admin@dataharbor.local
+      MB_ADMIN_PASSWORD: DataHarbor123!
+      MB_SITE_NAME: DataHarbor
+      MB_SITE_LOCALE: es
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -130,7 +137,7 @@ jobs:
             -f ops/db/init/02_meta.sql
       - name: Generate + load ERP + start mock API
         run: |
-          python -m generator --order-lines 3000 --months 12 --out-dir data
+          python -m generator --order-lines 3000 --months 12 --end-date 2026-12-07 --out-dir data
           python -m generator.load_erp --erp-dir data/erp
           nohup python -m ops.mockapi.server --data data/api/product_catalog.json &
           sleep 2
@@ -142,6 +149,31 @@ jobs:
           dbt deps --profiles-dir .
           dbt run-operation create_fact_tables --profiles-dir .
           dbt build --profiles-dir .
+      - name: Start Metabase
+        run: |
+          docker run -d --name dataharbor-metabase --network host \
+            -e MB_DB_TYPE=postgres \
+            -e MB_DB_DBNAME=metabase \
+            -e MB_DB_HOST=localhost \
+            -e MB_DB_PORT=5432 \
+            -e MB_DB_USER=metabase \
+            -e MB_DB_PASS=metabase_pw \
+            -e MB_SITE_NAME=DataHarbor \
+            -e MB_SITE_LOCALE=es \
+            -e MB_ADMIN_EMAIL="$MB_ADMIN_EMAIL" \
+            -e MB_ADMIN_PASSWORD="$MB_ADMIN_PASSWORD" \
+            -e MB_ANON_TRACKING_ENABLED=false \
+            metabase/metabase:v0.65.8.2
+          for i in $(seq 1 90); do
+            if curl -fsS http://localhost:3000/api/health >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          docker logs dataharbor-metabase
+          exit 1
+      - name: Provision dashboards and verify BI API
+        run: |
+          python -m bi.provision --all
+          pytest -m integration tests/test_bi_provision.py tests/test_tenant_bootstrap.py
       - name: Golden, idempotency, SCD2, defect-manifest tests
         run: pytest -m integration --cov --cov-report=xml
       - name: Upload artifacts

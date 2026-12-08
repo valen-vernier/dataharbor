@@ -12,12 +12,16 @@ x-app-env: &app-env
   DH_INGEST_URL: ${DH_INGEST_URL:-postgresql://dh_ingest:ingest_pw@postgres:5432/dataharbor}
   DH_TRANSFORM_URL: ${DH_TRANSFORM_URL:-postgresql://dh_transform:transform_pw@postgres:5432/dataharbor}
   DH_READER_URL: ${DH_READER_URL:-postgresql://dh_reader:reader_pw@postgres:5432/dataharbor}
+  DH_METABASE_URL: ${DH_METABASE_URL:-http://metabase:3000}
+  DH_METABASE_DB_HOST: ${DH_METABASE_DB_HOST:-postgres}
+  DH_METABASE_DB_PORT: ${DH_METABASE_DB_PORT:-5432}
   DH_API_BASE_URL: ${DH_API_BASE_URL:-http://mockapi:8099}
   DH_API_TOKEN: ${DH_API_TOKEN:-demo-token}
   DH_TENANT: ${DH_TENANT:-demo}
   DH_SEED: ${DH_SEED:-42}
   DH_ORDER_LINES: ${DH_ORDER_LINES:-25000}
   DH_MONTHS: ${DH_MONTHS:-36}
+  DH_END_DATE: ${DH_END_DATE:-}
   DH_INCOMING_DIR: /app/data/incoming
   DH_DATA_DIR: /app/data
   DH_CONTRACTS_DIR: /app/contracts
@@ -79,6 +83,8 @@ services:
         condition: service_healthy
       mockapi:
         condition: service_healthy
+      metabase:
+        condition: service_healthy
     restart: "no"
 
   dagster:
@@ -97,10 +103,12 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      pipeline:
+        condition: service_completed_successfully
     restart: unless-stopped
 
   metabase:
-    image: metabase/metabase:latest
+    image: metabase/metabase:v0.65.8.2
     environment:
       MB_DB_TYPE: ${MB_DB_TYPE:-postgres}
       MB_DB_DBNAME: ${MB_DB_DBNAME:-metabase}
@@ -109,6 +117,7 @@ services:
       MB_DB_PASS: ${MB_DB_PASS:-metabase_pw}
       MB_DB_HOST: ${MB_DB_HOST:-postgres}
       MB_SITE_NAME: ${MB_SITE_NAME:-DataHarbor}
+      MB_SITE_LOCALE: ${MB_SITE_LOCALE:-es}
       MB_ADMIN_EMAIL: ${MB_ADMIN_EMAIL:-admin@dataharbor.local}
       MB_ADMIN_PASSWORD: ${MB_ADMIN_PASSWORD:-DataHarbor123!}
       MB_ANON_TRACKING_ENABLED: ${MB_ANON_TRACKING:-false}

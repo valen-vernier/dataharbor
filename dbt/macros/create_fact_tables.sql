@@ -1,9 +1,11 @@
 {% macro create_fact_tables() %}
     {% set start = var('fact_start', '2020-01-01') %}
     {% set end = var('fact_end', '2029-12-01') %}
+    {% set schema_prefix = var('schema_prefix', '') %}
+    {% set core = schema_prefix ~ 'core' %}
 
-    {% do run_query("
-        CREATE OR REPLACE FUNCTION core.ensure_monthly_partitions(
+    {% set create_partition_function %}
+        CREATE OR REPLACE FUNCTION {{ core }}.ensure_monthly_partitions(
             parent regclass, start_date date, end_date date, prefix text
         ) RETURNS void AS $$
         DECLARE
@@ -27,10 +29,11 @@
             END LOOP;
         END;
         $$ LANGUAGE plpgsql;
-    ") %}
+    {% endset %}
+    {% do run_query(create_partition_function) %}
 
-    {% do run_query("
-        CREATE TABLE IF NOT EXISTS core.fact_sales (
+    {% set create_sales %}
+        CREATE TABLE IF NOT EXISTS {{ core }}.fact_sales (
             order_line_id text NOT NULL,
             order_id text NOT NULL,
             line_number integer NOT NULL,
@@ -58,12 +61,21 @@
             is_missing_fx_rate boolean NOT NULL DEFAULT false,
             _loaded_at timestamptz NOT NULL DEFAULT now()
         ) PARTITION BY RANGE (order_date);
-    ") %}
-    {% do run_query("SELECT core.ensure_monthly_partitions('core.fact_sales'::regclass, '" ~ start ~ "'::date, '" ~ end ~ "'::date, 'core.fact_sales_')") %}
-    {% do run_query("CREATE TABLE IF NOT EXISTS core.fact_sales_default PARTITION OF core.fact_sales DEFAULT") %}
+    {% endset %}
+    {% do run_query(create_sales) %}
+    {% set ensure_sales_partitions %}
+        SELECT {{ core }}.ensure_monthly_partitions(
+            '{{ core }}.fact_sales'::regclass,
+            '{{ start }}'::date,
+            '{{ end }}'::date,
+            '{{ core }}.fact_sales_'
+        )
+    {% endset %}
+    {% do run_query(ensure_sales_partitions) %}
+    {% do run_query("CREATE TABLE IF NOT EXISTS " ~ core ~ ".fact_sales_default PARTITION OF " ~ core ~ ".fact_sales DEFAULT") %}
 
-    {% do run_query("
-        CREATE TABLE IF NOT EXISTS core.fact_payments (
+    {% set create_payments %}
+        CREATE TABLE IF NOT EXISTS {{ core }}.fact_payments (
             payment_id text NOT NULL,
             order_id text NOT NULL,
             payment_date date NOT NULL,
@@ -81,12 +93,21 @@
             is_missing_fx_rate boolean NOT NULL DEFAULT false,
             _loaded_at timestamptz NOT NULL DEFAULT now()
         ) PARTITION BY RANGE (payment_date);
-    ") %}
-    {% do run_query("SELECT core.ensure_monthly_partitions('core.fact_payments'::regclass, '" ~ start ~ "'::date, '" ~ end ~ "'::date, 'core.fact_payments_')") %}
-    {% do run_query("CREATE TABLE IF NOT EXISTS core.fact_payments_default PARTITION OF core.fact_payments DEFAULT") %}
+    {% endset %}
+    {% do run_query(create_payments) %}
+    {% set ensure_payment_partitions %}
+        SELECT {{ core }}.ensure_monthly_partitions(
+            '{{ core }}.fact_payments'::regclass,
+            '{{ start }}'::date,
+            '{{ end }}'::date,
+            '{{ core }}.fact_payments_'
+        )
+    {% endset %}
+    {% do run_query(ensure_payment_partitions) %}
+    {% do run_query("CREATE TABLE IF NOT EXISTS " ~ core ~ ".fact_payments_default PARTITION OF " ~ core ~ ".fact_payments DEFAULT") %}
 
-    {% do run_query("
-        CREATE TABLE IF NOT EXISTS core.fact_inventory_snapshot (
+    {% set create_inventory %}
+        CREATE TABLE IF NOT EXISTS {{ core }}.fact_inventory_snapshot (
             snapshot_date date NOT NULL,
             date_sk integer NOT NULL,
             product_sk bigint NOT NULL,
@@ -98,7 +119,16 @@
             is_missing_store boolean NOT NULL DEFAULT false,
             _loaded_at timestamptz NOT NULL DEFAULT now()
         ) PARTITION BY RANGE (snapshot_date);
-    ") %}
-    {% do run_query("SELECT core.ensure_monthly_partitions('core.fact_inventory_snapshot'::regclass, '" ~ start ~ "'::date, '" ~ end ~ "'::date, 'core.fact_inventory_snapshot_')") %}
-    {% do run_query("CREATE TABLE IF NOT EXISTS core.fact_inventory_snapshot_default PARTITION OF core.fact_inventory_snapshot DEFAULT") %}
+    {% endset %}
+    {% do run_query(create_inventory) %}
+    {% set ensure_inventory_partitions %}
+        SELECT {{ core }}.ensure_monthly_partitions(
+            '{{ core }}.fact_inventory_snapshot'::regclass,
+            '{{ start }}'::date,
+            '{{ end }}'::date,
+            '{{ core }}.fact_inventory_snapshot_'
+        )
+    {% endset %}
+    {% do run_query(ensure_inventory_partitions) %}
+    {% do run_query("CREATE TABLE IF NOT EXISTS " ~ core ~ ".fact_inventory_snapshot_default PARTITION OF " ~ core ~ ".fact_inventory_snapshot DEFAULT") %}
 {% endmacro %}

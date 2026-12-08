@@ -29,24 +29,28 @@ The expected result is therefore one warning, not a fully green run:
 | Field | Value |
 |-------|-------|
 | Status | `warn` |
-| Observed | `flagged=37 total=3000` |
-| Missing customers | `37` |
+| Observed | `flagged=36 total=3000` |
+| Missing customers | `36` |
 | Missing products | `0` |
 | Expected | `ratio <= 0.01` |
-| Actual ratio | `0.012333...` (1.23%) |
+| Actual ratio | `0.012` (1.2%) |
 
 The ratio thresholds are defined in `ingestion.dq.DqThresholds`:
 
 - `missing_rate_warn = 0.01`
 - `missing_rate_fail = 0.05`
 
-At 1.23% the check is above the warning threshold but below the failure
+At 1.2% the check is above the warning threshold but below the failure
 threshold, so it reports `warn`. This is the intended behavior for the seeded
 defect, not a regression.
 
+The Compose smoke dataset is larger (25,000 order lines / 36 months) and has
+the same expected warning at `flagged=276 total=25000` (1.104%). Do not compare
+row counts between the two datasets without checking the generator size.
+
 The generator manifest records
-`missing_customer_order.count = 21` (orders). Those orders have more than one
-line on average, so `core.fact_sales` contains 37 rows whose inferred
+`missing_customer_order.count = 22` (orders). Those orders have more than one
+line on average, so `core.fact_sales` contains 36 rows whose inferred
 `customer_sk` is `-1`. The integration test asserts that the observed missing
 customer count is at least the manifest count.
 
@@ -68,8 +72,8 @@ The run also covers:
 
 The `marts_reconcile_facts` check currently confirms:
 
-- fact revenue: `237384408.65`
-- daily revenue: `237384408.65`
-- product revenue: `237384408.65`
-- fact revenue ARS: `43463234341.26`
-- currency-mart revenue ARS: `43463234341.26`
+- fact revenue: `166065134.97`
+- daily revenue: `166065134.97`
+- product revenue: `166065134.97`
+- fact revenue ARS: `175521074.93`
+- currency-mart revenue ARS: `175521074.93`

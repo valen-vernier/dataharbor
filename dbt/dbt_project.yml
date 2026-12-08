@@ -15,6 +15,7 @@ target-path: "target"
 clean-targets: ["target", "dbt_packages", "logs"]
 
 vars:
+  schema_prefix: ""
   date_start: "2020-01-01"
   date_end: "2029-12-31"
   fact_start: "2020-01-01"
@@ -25,21 +26,21 @@ vars:
 models:
   dataharbor:
     staging:
-      +schema: staging
+      +schema: "{{ var('schema_prefix', '') }}staging"
       +materialized: view
       +tags: ["staging"]
     core:
-      +schema: core
+      +schema: "{{ var('schema_prefix', '') }}core"
       +materialized: table
       +tags: ["core"]
     marts:
-      +schema: marts
+      +schema: "{{ var('schema_prefix', '') }}marts"
       +materialized: table
       +tags: ["marts"]
 
 seeds:
   dataharbor:
-    +schema: staging
+    +schema: "{{ var('schema_prefix', '') }}staging"
     +quote_columns: false
     arg_holidays:
       +column_types:

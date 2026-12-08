@@ -99,7 +99,7 @@ still run pure-Python unit tests with `pytest ingestion generator`.
 | 3 | dbt staging + core star schema (SCD2, inferred members, partitioned facts) | done |
 | 4 | Marts + DQ framework (dbt tests, reconciliation, anomaly detection) + golden tests | done |
 | 5 | Dagster orchestration, schedules, sensors, backfills, observability, alerts | done |
-| 6 | Metabase provisioning + Spanish dashboards + multi-tenant bootstrap | pending |
+| 6 | Metabase provisioning + Spanish dashboards + multi-tenant bootstrap | done |
 | 7 | Performance: partitioning, indexes, matviews, EXPLAIN before/after | pending |
 | 8 | Verification: CI + smoke green, assertion audit, PROJECT_FACTS | pending |
 | 9 | Packaging: README ES/EN, demo, commercial docs, CV entry, landing, release | pending |

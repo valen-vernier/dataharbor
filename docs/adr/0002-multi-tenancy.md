@@ -33,5 +33,6 @@ bootstrap script is the supported path for a real client.
 - No risky "WHERE tenant_id = ?" to forget.
 - Cross-tenant analytics are possible but must be explicitly granted to a
   dedicated role; the default reader cannot cross tenants.
-- dbt targets a single schema set per run; rendering a tenant requires setting
-  schema names (documented in `ops/scripts/bootstrap_tenant.py`).
+- dbt targets a single schema set per run; rendering a tenant requires
+  `--vars 'schema_prefix: <tenant>_'` so models, seeds and sources resolve to the
+  prefixed schemas.

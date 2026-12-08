@@ -28,7 +28,7 @@ ps: ## Show service status
 # ---------------------------------------------------------------- data
 .PHONY: generate
 generate: ## Generate the demo dataset (small, ${DH_ORDER_LINES:-25000} lines)
-	$(PY) -m generator --order-lines $${DH_ORDER_LINES:-25000} --months $${DH_MONTHS:-36}
+	$(PY) -m generator --order-lines $${DH_ORDER_LINES:-25000} --months $${DH_MONTHS:-36} $${DH_END_DATE:+--end-date $${DH_END_DATE}}
 
 .PHONY: generate-full
 generate-full: ## Generate ~1M order lines
@@ -62,6 +62,15 @@ dbt-docs: ## Generate dbt docs
 pipeline: generate ingest seeds dbt dbt-docs ## End-to-end local pipeline
 	$(PY) -m ingestion.dq --all || true
 
+.PHONY: bi
+bi: ## Provision the Metabase warehouse connection, cards and dashboards
+	$(PY) -m bi.provision --all
+
+.PHONY: tenant
+tenant: ## Create an isolated tenant schema set (TENANT=acme; set DH_*_PASSWORD)
+	@test -n "$(TENANT)" || { echo "TENANT is required"; exit 1; }
+	$(PY) -m ops.scripts.bootstrap_tenant "$(TENANT)"
+
 .PHONY: smoke
 smoke: ## End-to-end smoke test inside Compose, print summary
 	$(PY) -m ingestion.smoke
@@ -77,13 +86,13 @@ test-integration: ## Run integration tests (needs PostgreSQL)
 
 .PHONY: lint
 lint: ## Lint Python and SQL
-	$(PY) -m ruff check ingestion generator orchestration
+	$(PY) -m ruff check ingestion generator orchestration bi ops tests
 	$(PY) -m mypy
 	cd dbt && sqlfluff lint models --dialect postgres
 
 .PHONY: format
 format: ## Auto-format Python
-	$(PY) -m ruff format ingestion generator orchestration
+	$(PY) -m ruff format ingestion generator orchestration bi ops tests
 
 .PHONY: sqlfluff
 sqlfluff: ## Lint SQL only

@@ -2,6 +2,7 @@
 
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 from dagster import (
     AssetExecutionContext,
@@ -188,6 +189,24 @@ def dbt_assets(
         )
 
 
+def notify_quality_warnings(alerts: AlertResource, summary: dict[str, Any]) -> list[str]:
+    """Send one warning alert when the DQ summary contains warnings."""
+    counts = summary.get("counts", {})
+    if not counts.get("warn", 0):
+        return []
+    warnings = [check for check in summary.get("checks", []) if check["status"] == "warn"]
+    body = "\n".join(
+        f"- {check['check_name']}: {check['observed']} expected {check['expected']}"
+        for check in warnings
+    )
+    return alerts.send(
+        run_id=summary.get("run_id"),
+        severity="warning",
+        subject=f"DataHarbor DQ warning: {len(warnings)} check(s)",
+        body=body,
+    )
+
+
 @asset(
     name="data_quality",
     deps=list(DBT_ASSET_KEYS),
@@ -215,18 +234,7 @@ def data_quality(
     counts = summary["counts"]
     context.log.info("DQ summary for %s: %s", run_id, counts)
 
-    if counts.get("warn", 0):
-        warnings = [check for check in summary["checks"] if check["status"] == "warn"]
-        body = "\n".join(
-            f"- {check['check_name']}: {check['observed']} expected {check['expected']}"
-            for check in warnings
-        )
-        alerts.send(
-            run_id=run_id,
-            severity="warning",
-            subject=f"DataHarbor DQ warning: {len(warnings)} check(s)",
-            body=body,
-        )
+    notify_quality_warnings(alerts, summary)
 
     if counts.get("fail", 0):
         raise Failure(
@@ -306,5 +314,6 @@ __all__ = [
     "data_quality",
     "dbt_assets",
     "dbt_monthly_backfill",
+    "notify_quality_warnings",
     "raw_tables",
 ]
