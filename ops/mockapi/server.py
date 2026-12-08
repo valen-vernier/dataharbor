@@ -23,12 +23,25 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 _CATALOG: list[dict[str, object]] = []
+_CATALOG_PATH: Path | None = None
+_CATALOG_MTIME_NS: int | None = None
 _TOKEN = os.environ.get("DH_API_TOKEN", "demo-token")
 
 
 def _load(path: Path) -> None:
-    global _CATALOG
+    global _CATALOG, _CATALOG_PATH, _CATALOG_MTIME_NS
     _CATALOG = json.loads(path.read_text(encoding="utf-8"))
+    _CATALOG_PATH = path
+    _CATALOG_MTIME_NS = path.stat().st_mtime_ns
+
+
+def _refresh_catalog() -> None:
+    path = _CATALOG_PATH
+    if path is None or not path.exists():
+        return
+    mtime_ns = path.stat().st_mtime_ns
+    if mtime_ns != _CATALOG_MTIME_NS:
+        _load(path)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -45,6 +58,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self) -> None:
+        _refresh_catalog()
         parsed = urlparse(self.path)
         if parsed.path == "/health":
             self._send(HTTPStatus.OK, {"status": "ok", "rows": len(_CATALOG)})
@@ -89,6 +103,8 @@ def main() -> int:
     parser.add_argument("--host", default="0.0.0.0")
     args = parser.parse_args()
 
+    global _CATALOG_PATH
+    _CATALOG_PATH = args.data
     if args.data.exists():
         _load(args.data)
     else:
