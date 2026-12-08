@@ -57,6 +57,7 @@ class Version:
     valid_to: date | None
     is_current: bool
     name: str = ""
+    sku: str = ""
     category: str = ""
     base_price: Decimal = Decimal("0")
     cost_price: Decimal | None = None
@@ -76,6 +77,7 @@ class FactLine:
     margin_amount: Decimal
     amount_ars: Decimal
     amount_usd: Decimal | None
+    currency_code: str
     customer_version: Version | None
     product_version: Version | None
 
@@ -156,6 +158,7 @@ def _load_products(root: Path) -> dict[str, list[Version]]:
             valid_to=None,
             is_current=False,
             name=row["name"],
+            sku=row["sku"],
             category=row["category"],
             base_price=_decimal(str(row["base_price"])),
             cost_price=None,
@@ -172,6 +175,7 @@ def _load_products(root: Path) -> dict[str, list[Version]]:
                 valid_to=None,
                 is_current=False,
                 name=row["name"],
+                sku=row["sku"],
                 category=row["category"],
                 base_price=_decimal(row["base_price"]),
                 cost_price=_decimal(row["cost_price"]),
@@ -195,6 +199,7 @@ def _load_products(root: Path) -> dict[str, list[Version]]:
                 ),
                 is_current=index == len(ordered) - 1,
                 name=version.name,
+                sku=version.sku,
                 category=version.category,
                 base_price=version.base_price,
                 cost_price=version.cost_price,
@@ -244,6 +249,39 @@ def _load_customers(root: Path) -> dict[str, list[Version]]:
 def _load_stores(root: Path) -> set[str]:
     with (root / "data" / "erp" / "stores.csv").open(encoding="utf-8-sig", newline="") as handle:
         return {row["store_id"].strip() for row in csv.DictReader(handle)}
+
+
+def _load_store_metadata(root: Path) -> dict[str, dict[str, str]]:
+    with (root / "data" / "erp" / "stores.csv").open(encoding="utf-8-sig", newline="") as handle:
+        return {
+            row["store_id"].strip(): {
+                "store_name": row["name"].strip().title(),
+                "city": row["city"].strip().title(),
+                "province": row["province"].strip().title(),
+            }
+            for row in csv.DictReader(handle)
+        }
+
+
+def _load_inventory(root: Path) -> dict[tuple[str, str], dict[str, Any]]:
+    latest: dict[tuple[str, str], dict[str, Any]] = {}
+    with (root / "data" / "erp" / "inventory_snapshot.csv").open(
+        encoding="utf-8-sig", newline=""
+    ) as handle:
+        for row in csv.DictReader(handle):
+            key = (row["product_id"].strip(), row["store_id"].strip())
+            snapshot_date = _parse_date(row["snapshot_date"])
+            current = latest.get(key)
+            if current is not None and snapshot_date <= current["snapshot_date"]:
+                continue
+            latest[key] = {
+                "snapshot_date": snapshot_date,
+                "product_id": key[0],
+                "store_id": key[1],
+                "quantity_on_hand": int(row["quantity_on_hand"]),
+                "unit_cost": _decimal(row["unit_cost"]),
+            }
+    return latest
 
 
 def _load_fx(root: Path) -> dict[str, list[tuple[date, Decimal]]]:
@@ -314,6 +352,7 @@ def _build_facts(root: Path) -> list[FactLine]:
                 margin_amount=margin,
                 amount_ars=amount_ars,
                 amount_usd=amount_usd,
+                currency_code=order.currency_code,
                 customer_version=customer_version,
                 product_version=product_version,
             )
@@ -395,6 +434,80 @@ def _monthly(facts: list[FactLine]) -> list[dict[str, Any]]:
     return rows
 
 
+def _currency(facts: list[FactLine]) -> list[dict[str, Any]]:
+    groups: dict[date, list[FactLine]] = defaultdict(list)
+    for fact in facts:
+        groups[_month_start(fact.order_date)].append(fact)
+
+    rows: list[dict[str, Any]] = []
+    for month_start, lines in sorted(groups.items()):
+        revenue_ars_denominated = _round2(
+            sum((line.amount_ars for line in lines if line.currency_code == "ARS"), Decimal("0"))
+        )
+        revenue_usd_denominated_ars = _round2(
+            sum((line.amount_ars for line in lines if line.currency_code == "USD"), Decimal("0"))
+        )
+        revenue_ars = _round2(sum((line.amount_ars for line in lines), Decimal("0")))
+        revenue_usd = _sum(line.amount_usd for line in lines)
+        rows.append(
+            {
+                "month_yyyymm": month_start.strftime("%Y-%m"),
+                "year": month_start.year,
+                "month": month_start.month,
+                "month_name": MONTH_NAMES[month_start.month],
+                "order_count": len({line.order_id for line in lines}),
+                "revenue_ars_denominated": revenue_ars_denominated,
+                "revenue_usd_denominated_ars": revenue_usd_denominated_ars,
+                "revenue_ars": revenue_ars,
+                "revenue_usd": _round2(revenue_usd) if revenue_usd is not None else None,
+                "usd_share": _ratio(revenue_usd_denominated_ars, revenue_ars, TEN_THOUSANDTH),
+            }
+        )
+    return rows
+
+
+def _inventory(
+    root: Path, products: dict[str, list[Version]]
+) -> list[dict[str, Any]]:
+    current_products = {
+        product_id: versions[-1]
+        for product_id, versions in products.items()
+        if versions
+    }
+    stores = _load_store_metadata(root)
+    rows: list[dict[str, Any]] = []
+
+    for snapshot in sorted(
+        _load_inventory(root).values(),
+        key=lambda row: (str(row["product_id"]), str(row["store_id"])),
+    ):
+        product = current_products.get(str(snapshot["product_id"]))
+        store = stores.get(str(snapshot["store_id"]))
+        if product is None or store is None:
+            continue
+        quantity = int(snapshot["quantity_on_hand"])
+        unit_cost = snapshot["unit_cost"]
+        rows.append(
+            {
+                "snapshot_date": snapshot["snapshot_date"].isoformat(),
+                "product_id": snapshot["product_id"],
+                "sku": product.sku,
+                "product_name": product.name.title(),
+                "category": product.category.title(),
+                "store_id": snapshot["store_id"],
+                "store_name": store["store_name"],
+                "city": store["city"],
+                "province": store["province"],
+                "quantity_on_hand": quantity,
+                "unit_cost": unit_cost,
+                "inventory_value": _round2(Decimal(quantity) * unit_cost),
+                "is_out_of_stock": quantity <= 0,
+                "needs_reorder": quantity <= 0,
+            }
+        )
+    return rows
+
+
 def _margin(facts: list[FactLine], products: dict[str, list[Version]]) -> list[dict[str, Any]]:
     groups: dict[tuple[str, date], list[FactLine]] = defaultdict(list)
     for fact in facts:
@@ -454,6 +567,9 @@ def _abc(facts: list[FactLine], products: dict[str, list[Version]]) -> list[dict
         preceding = cumulative - revenue
         current = products[row["product_id"]][-1]
         preceding_share = preceding / total_revenue if total_revenue else Decimal("0")
+        cumulative_share = _ratio(cumulative, total_revenue, TEN_THOUSANDTH)
+        if cumulative_share is not None:
+            cumulative_share = max(Decimal("0"), min(cumulative_share, Decimal("1")))
         rows.append(
             {
                 "product_id": row["product_id"],
@@ -465,7 +581,7 @@ def _abc(facts: list[FactLine], products: dict[str, list[Version]]) -> list[dict
                 "revenue_rank": index,
                 "total_revenue": total_revenue,
                 "revenue_share": _ratio(revenue, total_revenue, TEN_THOUSANDTH),
-                "cumulative_share": _ratio(cumulative, total_revenue, TEN_THOUSANDTH),
+                "cumulative_share": cumulative_share,
                 "abc_class": (
                     "A" if preceding_share < Decimal("0.80") else "B" if preceding_share < Decimal("0.95") else "C"
                 ),
@@ -576,14 +692,55 @@ def _cohort(facts: list[FactLine]) -> list[dict[str, Any]]:
 
 
 def expected_marts(root: Path) -> dict[str, list[dict[str, Any]]]:
-    """Return independently calculated rows for the six key business marts."""
+    """Return independently calculated rows for the eight key business marts."""
     facts = _build_facts(root)
     products = _load_products(root)
     return {
         "mart_sales_daily": _daily(facts),
         "mart_sales_monthly": _monthly(facts),
+        "mart_sales_currency": _currency(facts),
         "mart_product_margin": _margin(facts, products),
         "mart_product_abc": _abc(facts, products),
         "mart_customer_rfm": _rfm(facts),
         "mart_cohort_retention": _cohort(facts),
+        "mart_inventory": _inventory(root, products),
+    }
+
+
+def golden_snapshot(root: Path) -> dict[str, Any]:
+    """Return the golden snapshot calculated only from the generated source files."""
+    facts = _build_facts(root)
+    monthly_totals: dict[str, dict[str, Any]] = {}
+    for row in _monthly(facts):
+        month = str(row["month_yyyymm"])
+        aggregate = monthly_totals.setdefault(
+            month,
+            {
+                "month": month,
+                "revenue": Decimal("0"),
+                "revenue_ars": Decimal("0"),
+                "order_count": 0,
+            },
+        )
+        aggregate["revenue"] += row["revenue"]
+        aggregate["revenue_ars"] += row["revenue_ars"]
+        aggregate["order_count"] += row["order_count"]
+
+    return {
+        "fact_sales": {
+            "rows": len(facts),
+            "revenue": str(_round2(sum((fact.net_amount for fact in facts), Decimal("0")))),
+            "revenue_ars": str(
+                _round2(sum((fact.amount_ars for fact in facts), Decimal("0")))
+            ),
+        },
+        "mart_sales_monthly": [
+            {
+                "month": aggregate["month"],
+                "revenue": str(_round2(aggregate["revenue"])),
+                "revenue_ars": str(_round2(aggregate["revenue_ars"])),
+                "order_count": aggregate["order_count"],
+            }
+            for _, aggregate in sorted(monthly_totals.items())
+        ],
     }

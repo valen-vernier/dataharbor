@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable
 from datetime import date
 from decimal import Decimal
@@ -10,7 +11,7 @@ from typing import Any
 
 import pytest
 
-from tests.independent_marts import expected_marts
+from tests.independent_marts import expected_marts, golden_snapshot
 
 pytestmark = pytest.mark.integration
 
@@ -36,6 +37,11 @@ def _project(rows: list[dict[str, Any]], columns: tuple[str, ...]) -> list[dict[
 @pytest.fixture(scope="session")
 def expected() -> dict[str, list[dict[str, object]]]:
     return expected_marts(ROOT)
+
+
+def test_golden_snapshot_matches_independent_calculation() -> None:
+    golden = json.loads((ROOT / "tests" / "golden" / "marts.json").read_text(encoding="utf-8"))
+    assert golden == golden_snapshot(ROOT)
 
 
 def test_sales_daily_matches_independent_calculation(
@@ -99,6 +105,35 @@ def test_sales_monthly_matches_independent_calculation(
         """
     )
     assert _project(actual, columns) == _project(expected["mart_sales_monthly"], columns)
+
+
+def test_sales_currency_matches_independent_calculation(
+    query: Callable[..., list[dict[str, Any]]],
+    expected: dict[str, list[dict[str, object]]],
+) -> None:
+    columns = (
+        "month_yyyymm",
+        "year",
+        "month",
+        "month_name",
+        "order_count",
+        "revenue_ars_denominated",
+        "revenue_usd_denominated_ars",
+        "revenue_ars",
+        "revenue_usd",
+        "usd_share",
+    )
+    actual = query(
+        """
+        select
+            month_yyyymm, year, month, month_name, order_count,
+            revenue_ars_denominated, revenue_usd_denominated_ars, revenue_ars,
+            revenue_usd, usd_share
+        from marts.mart_sales_currency
+        order by month_yyyymm
+        """
+    )
+    assert _project(actual, columns) == _project(expected["mart_sales_currency"], columns)
 
 
 def test_product_margin_matches_independent_calculation(
@@ -205,3 +240,36 @@ def test_cohort_retention_matches_independent_calculation(
         """
     )
     assert _project(actual, columns) == _project(expected["mart_cohort_retention"], columns)
+
+
+def test_inventory_matches_independent_calculation(
+    query: Callable[..., list[dict[str, Any]]],
+    expected: dict[str, list[dict[str, object]]],
+) -> None:
+    columns = (
+        "snapshot_date",
+        "product_id",
+        "sku",
+        "product_name",
+        "category",
+        "store_id",
+        "store_name",
+        "city",
+        "province",
+        "quantity_on_hand",
+        "unit_cost",
+        "inventory_value",
+        "is_out_of_stock",
+        "needs_reorder",
+    )
+    actual = query(
+        """
+        select
+            snapshot_date, product_id, sku, product_name, category, store_id,
+            store_name, city, province, quantity_on_hand, unit_cost,
+            inventory_value, is_out_of_stock, needs_reorder
+        from marts.mart_inventory
+        order by product_id, store_id
+        """
+    )
+    assert _project(actual, columns) == _project(expected["mart_inventory"], columns)

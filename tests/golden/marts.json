@@ -1,21 +1,81 @@
 {
   "fact_sales": {
     "rows": 3000,
-    "revenue": "237384408.65",
-    "revenue_ars": "43463234341.26"
+    "revenue": "166065134.97",
+    "revenue_ars": "175521074.93"
   },
   "mart_sales_monthly": [
-    {"month": "2026-01", "revenue": "9577132.98", "revenue_ars": "10607475.24", "order_count": 127},
-    {"month": "2026-02", "revenue": "10910486.63", "revenue_ars": "11544176.66", "order_count": 139},
-    {"month": "2026-03", "revenue": "11175452.75", "revenue_ars": "11559212.14", "order_count": 131},
-    {"month": "2026-04", "revenue": "9057487.21", "revenue_ars": "9530505.30", "order_count": 132},
-    {"month": "2026-05", "revenue": "11373163.77", "revenue_ars": "12364878.48", "order_count": 130},
-    {"month": "2026-06", "revenue": "68157848.37", "revenue_ars": "41557516810.82", "order_count": 133},
-    {"month": "2026-07", "revenue": "10420029.64", "revenue_ars": "11691297.04", "order_count": 133},
-    {"month": "2026-08", "revenue": "12685709.28", "revenue_ars": "13642255.53", "order_count": 129},
-    {"month": "2026-09", "revenue": "13747373.02", "revenue_ars": "15181236.55", "order_count": 120},
-    {"month": "2026-10", "revenue": "12800935.48", "revenue_ars": "13017258.36", "order_count": 142},
-    {"month": "2026-11", "revenue": "14678391.57", "revenue_ars": "1742868020.21", "order_count": 128},
-    {"month": "2026-12", "revenue": "52800397.95", "revenue_ars": "53711214.93", "order_count": 124}
+    {
+      "month": "2026-01",
+      "revenue": "10549551.74",
+      "revenue_ars": "11637819.19",
+      "order_count": 127
+    },
+    {
+      "month": "2026-02",
+      "revenue": "11290501.79",
+      "revenue_ars": "12209834.93",
+      "order_count": 139
+    },
+    {
+      "month": "2026-03",
+      "revenue": "11729266.64",
+      "revenue_ars": "12209198.03",
+      "order_count": 131
+    },
+    {
+      "month": "2026-04",
+      "revenue": "11289001.08",
+      "revenue_ars": "11628749.34",
+      "order_count": 132
+    },
+    {
+      "month": "2026-05",
+      "revenue": "12695621.64",
+      "revenue_ars": "13039038.42",
+      "order_count": 130
+    },
+    {
+      "month": "2026-06",
+      "revenue": "12599716.38",
+      "revenue_ars": "13556353.67",
+      "order_count": 133
+    },
+    {
+      "month": "2026-07",
+      "revenue": "10918658.80",
+      "revenue_ars": "11723216.00",
+      "order_count": 130
+    },
+    {
+      "month": "2026-08",
+      "revenue": "24907102.88",
+      "revenue_ars": "25993820.44",
+      "order_count": 133
+    },
+    {
+      "month": "2026-09",
+      "revenue": "18887143.34",
+      "revenue_ars": "20732426.82",
+      "order_count": 126
+    },
+    {
+      "month": "2026-10",
+      "revenue": "15052374.63",
+      "revenue_ars": "15941315.35",
+      "order_count": 135
+    },
+    {
+      "month": "2026-11",
+      "revenue": "11787114.67",
+      "revenue_ars": "12034084.95",
+      "order_count": 128
+    },
+    {
+      "month": "2026-12",
+      "revenue": "14359081.38",
+      "revenue_ars": "14815217.79",
+      "order_count": 116
+    }
   ]
 }
