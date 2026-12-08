@@ -247,5 +247,7 @@ The pinned generation date does not bypass any check:
   wall clock.
 - dbt source freshness is configured on `_loaded_at` (warn after 24h, error
   after 72h). It was executed locally against the 7 raw sources and passed
-  7/7; because `_loaded_at` is the ingestion timestamp, the generated-date pin
-  cannot make stale inputs pass.
+  7/7. As a negative check, `raw.orders._loaded_at` was temporarily aged by
+  73h: dbt reported `ERROR STALE` and exited `1`; the timestamps were then
+  restored and the run passed 7/7 again. Because `_loaded_at` is the ingestion
+  timestamp, the generated-date pin cannot make stale inputs pass.
