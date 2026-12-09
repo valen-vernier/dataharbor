@@ -46,7 +46,7 @@ by a reproducible command.
                  +-----+-----+
                        |
                  +-----v-----+   daily/monthly, margin, ABC, RFM, cohorts
-                 | marts.*   |   materialized views for heavy marts
+                 | marts.*   |   tables + hot-path indexes
                  +-----+-----+
                        |
                  +-----v-----+
@@ -65,7 +65,7 @@ by a reproducible command.
 | `raw` | `dh_ingest` | Append-only landed data with technical columns. |
 | `staging` | `dh_transform` | Typed/normalized/deduplicated views and tables. |
 | `core` | `dh_transform` | Star schema: dimensions, facts, snapshots. |
-| `marts` | `dh_transform` | Business-facing models and materialized views. |
+| `marts` | `dh_transform` | Business-facing dbt tables with dashboard hot-path indexes. |
 | `meta` | `dh_ingest`, `dh_transform` | Run metadata, rejected rows, DQ results. |
 | `bi` | `dh_reader` | Read-only surface for Metabase (views on marts). |
 
@@ -75,14 +75,19 @@ by a reproducible command.
 - Fact tables are **range-partitioned by month** on their event date. A
   partition per month keeps `VACUUM`, index maintenance and retention cheap.
 - **BRIN indexes** on monotonic date columns (cheap, tiny, ideal for
-  append-only time series). **B-tree composite indexes** on the foreign-key
-  pairs used by the star joins in marts.
-- Heavy marts are **materialized views** refreshed after `dbt build`.
+  append-only time series). **B-tree indexes** on the measured selective fact
+  paths: `product_sk`, `order_id`, store plus date, and the inventory
+  product/store/date lookup.
+- Mart models are **dbt tables**, rebuilt by dbt; they are materialized in the
+  dbt sense, not PostgreSQL `MATERIALIZED VIEW`s. The dashboard hot paths have
+  post-hook indexes on `mart_sales_daily (store_id, order_date)`,
+  `mart_sales_monthly (store_id, month_yyyymm)` and
+  `mart_product_margin (product_id, month_yyyymm)`.
 - Surrogate keys are integer sequence-backed identities; natural keys are kept
   for lineage and tests.
 
-Justification for each index and the measured before/after `EXPLAIN` evidence
-live in Phase 7 and `docs/PROJECT_FACTS.md`.
+The 1M-line before/after `EXPLAIN (ANALYZE, BUFFERS)` evidence and reproduction
+commands live in `docs/perf/README.md` and ADR 0010.
 
 ## 4. Ingestion design
 
@@ -155,6 +160,10 @@ Each significant decision has an ADR in `docs/adr/`:
 - `0005-metabase-agpl.md` — AGPL implications of shipping Metabase.
 - `0006-scd2-strategy.md` — SCD2 for customer and product history.
 - `0007-protobuf-dagster-dbt.md` — protobuf pin shared by Dagster and dbt.
+
+- `0008-currency-semantics.md` - ARS revenue, USD revenue and margin units.
+- `0009-metabase-provisioning.md` - REST provisioning and tenant isolation.
+- `0010-performance-indexes.md` - measured fact and mart indexes.
 
 ## 10. What "done" means
 

@@ -1,0 +1,1501 @@
+﻿=== Q1 fact_sales: one year, partition pruning + aggregate
+                                                                                 QUERY PLAN                                                                                 
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate  (cost=14104.39..14392.06 rows=1072 width=40) (actual time=165.243..173.070 rows=12 loops=1)
+   Group Key: (date_trunc('month'::text, (fact_sales.order_date)::timestamp with time zone))
+   Buffers: shared hit=659 read=7078 written=116
+   ->  Gather Merge  (cost=14104.39..14354.54 rows=2144 width=40) (actual time=165.229..173.033 rows=15 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=659 read=7078 written=116
+         ->  Sort  (cost=13104.37..13107.05 rows=1072 width=40) (actual time=158.181..158.192 rows=5 loops=3)
+               Sort Key: (date_trunc('month'::text, (fact_sales.order_date)::timestamp with time zone))
+               Sort Method: quicksort  Memory: 25kB
+               Buffers: shared hit=659 read=7078 written=116
+               Worker 0:  Sort Method: quicksort  Memory: 25kB
+               Worker 1:  Sort Method: quicksort  Memory: 25kB
+               ->  Partial HashAggregate  (cost=13031.66..13050.42 rows=1072 width=40) (actual time=158.096..158.135 rows=5 loops=3)
+                     Group Key: (date_trunc('month'::text, (fact_sales.order_date)::timestamp with time zone))
+                     Batches: 1  Memory Usage: 73kB
+                     Buffers: shared hit=643 read=7078 written=116
+                     Worker 0:  Batches: 1  Memory Usage: 73kB
+                     Worker 1:  Batches: 1  Memory Usage: 73kB
+                     ->  Parallel Append  (cost=0.00..12337.21 rows=138889 width=15) (actual time=0.040..121.005 rows=111117 loops=3)
+                           Buffers: shared hit=643 read=7078 written=116
+                           ->  Parallel Seq Scan on fact_sales_202612 fact_sales_12  (cost=0.00..971.12 rows=16356 width=15) (actual time=0.029..22.406 rows=27805 loops=1)
+                                 Filter: ((order_date >= '2026-01-01'::date) AND (order_date < '2027-01-01'::date))
+                                 Buffers: shared hit=637 read=7
+                           ->  Parallel Seq Scan on fact_sales_202603 fact_sales_3  (cost=0.00..970.79 rows=16339 width=15) (actual time=0.045..24.765 rows=27777 loops=1)
+                                 Filter: ((order_date >= '2026-01-01'::date) AND (order_date < '2027-01-01'::date))
+                                 Buffers: shared read=644
+                           ->  Parallel Seq Scan on fact_sales_202609 fact_sales_9  (cost=0.00..970.79 rows=16339 width=15) (actual time=0.029..25.933 rows=27777 loops=1)
+                                 Filter: ((order_date >= '2026-01-01'::date) AND (order_date < '2027-01-01'::date))
+                                 Buffers: shared read=644 written=17
+                           ->  Parallel Seq Scan on fact_sales_202610 fact_sales_10  (cost=0.00..970.79 rows=16339 width=15) (actual time=0.016..27.000 rows=27777 loops=1)
+                                 Filter: ((order_date >= '2026-01-01'::date) AND (order_date < '2027-01-01'::date))
+                                 Buffers: shared hit=6 read=638 written=19
+                           ->  Parallel Seq Scan on fact_sales_202611 fact_sales_11  (cost=0.00..970.79 rows=16339 width=15) (actual time=0.045..28.989 rows=27777 loops=1)
+                                 Filter: ((order_date >= '2026-01-01'::date) AND (order_date < '2027-01-01'::date))
+                                 Buffers: shared read=644 written=3
+                           ->  Parallel Seq Scan on fact_sales_202601 fact_sales_1  (cost=0.00..969.79 rows=16339 width=15) (actual time=0.036..28.580 rows=27777 loops=1)
+                                 Filter: ((order_date >= '2026-01-01'::date) AND (order_date < '2027-01-01'::date))
+                                 Buffers: shared read=643 written=5
+                           ->  Parallel Seq Scan on fact_sales_202602 fact_sales_2  (cost=0.00..969.79 rows=16339 width=15) (actual time=0.053..10.794 rows=9259 loops=3)
+                                 Filter: ((order_date >= '2026-01-01'::date) AND (order_date < '2027-01-01'::date))
+                                 Buffers: shared read=643 written=18
+                           ->  Parallel Seq Scan on fact_sales_202604 fact_sales_4  (cost=0.00..969.79 rows=16339 width=15) (actual time=0.053..15.492 rows=13888 loops=2)
+                                 Filter: ((order_date >= '2026-01-01'::date) AND (order_date < '2027-01-01'::date))
+                                 Buffers: shared read=643 written=31
+                           ->  Parallel Seq Scan on fact_sales_202605 fact_sales_5  (cost=0.00..969.79 rows=16339 width=15) (actual time=0.042..24.969 rows=27777 loops=1)
+                                 Filter: ((order_date >= '2026-01-01'::date) AND (order_date < '2027-01-01'::date))
+                                 Buffers: shared read=643 written=4
+                           ->  Parallel Seq Scan on fact_sales_202606 fact_sales_6  (cost=0.00..969.79 rows=16339 width=15) (actual time=0.017..25.395 rows=27777 loops=1)
+                                 Filter: ((order_date >= '2026-01-01'::date) AND (order_date < '2027-01-01'::date))
+                                 Buffers: shared read=643 written=4
+                           ->  Parallel Seq Scan on fact_sales_202607 fact_sales_7  (cost=0.00..969.79 rows=16339 width=15) (actual time=0.019..24.748 rows=27777 loops=1)
+                                 Filter: ((order_date >= '2026-01-01'::date) AND (order_date < '2027-01-01'::date))
+                                 Buffers: shared read=643 written=15
+                           ->  Parallel Seq Scan on fact_sales_202608 fact_sales_8  (cost=0.00..969.79 rows=16339 width=15) (actual time=0.044..24.969 rows=27777 loops=1)
+                                 Filter: ((order_date >= '2026-01-01'::date) AND (order_date < '2027-01-01'::date))
+                                 Buffers: shared read=643
+ Planning:
+   Buffers: shared hit=1924 read=82
+ Planning Time: 14.216 ms
+ Execution Time: 173.469 ms
+(61 rows)
+
+=== Q2 fact_sales: selective product_sk lookup
+                                                                      QUERY PLAN                                                                       
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=4135.77..4135.79 rows=1 width=40) (actual time=2.228..2.263 rows=1 loops=1)
+   Buffers: shared hit=8 read=104 written=23
+   ->  Append  (cost=0.00..4129.41 rows=1273 width=8) (actual time=1.495..2.235 rows=40 loops=1)
+         Buffers: shared hit=8 read=104 written=23
+         ->  Seq Scan on fact_sales_202001 fact_sales_1  (cost=0.00..0.00 rows=1 width=20) (actual time=0.011..0.011 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202002 fact_sales_2  (cost=0.00..0.00 rows=1 width=20) (actual time=0.007..0.007 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202003 fact_sales_3  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202004 fact_sales_4  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202005 fact_sales_5  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202006 fact_sales_6  (cost=0.00..0.00 rows=1 width=20) (actual time=0.006..0.007 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202007 fact_sales_7  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202008 fact_sales_8  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202009 fact_sales_9  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202010 fact_sales_10  (cost=0.00..0.00 rows=1 width=20) (actual time=0.006..0.006 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202011 fact_sales_11  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202012 fact_sales_12  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202101 fact_sales_13  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202102 fact_sales_14  (cost=0.00..0.00 rows=1 width=20) (actual time=0.006..0.006 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202103 fact_sales_15  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202104 fact_sales_16  (cost=0.00..0.00 rows=1 width=20) (actual time=0.006..0.006 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202105 fact_sales_17  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202106 fact_sales_18  (cost=0.00..0.00 rows=1 width=20) (actual time=0.006..0.006 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202107 fact_sales_19  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.003 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202108 fact_sales_20  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202109 fact_sales_21  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202110 fact_sales_22  (cost=0.00..0.00 rows=1 width=20) (actual time=0.007..0.007 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202111 fact_sales_23  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202112 fact_sales_24  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202201 fact_sales_25  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202202 fact_sales_26  (cost=0.00..0.00 rows=1 width=20) (actual time=0.006..0.006 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202203 fact_sales_27  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202204 fact_sales_28  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202205 fact_sales_29  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202206 fact_sales_30  (cost=0.00..0.00 rows=1 width=20) (actual time=0.009..0.009 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202207 fact_sales_31  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202208 fact_sales_32  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202209 fact_sales_33  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202210 fact_sales_34  (cost=0.00..0.00 rows=1 width=20) (actual time=0.006..0.006 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202211 fact_sales_35  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202212 fact_sales_36  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202301 fact_sales_37  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202302 fact_sales_38  (cost=0.00..0.00 rows=1 width=20) (actual time=0.006..0.006 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202303 fact_sales_39  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202304 fact_sales_40  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202305 fact_sales_41  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202306 fact_sales_42  (cost=0.00..0.00 rows=1 width=20) (actual time=0.006..0.006 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202307 fact_sales_43  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.003 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202308 fact_sales_44  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202309 fact_sales_45  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202310 fact_sales_46  (cost=0.00..0.00 rows=1 width=20) (actual time=0.009..0.009 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202311 fact_sales_47  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202312 fact_sales_48  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Bitmap Heap Scan on fact_sales_202401 fact_sales_49  (cost=4.54..114.55 rows=33 width=7) (actual time=0.057..0.057 rows=0 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Buffers: shared read=2
+               ->  Bitmap Index Scan on fact_sales_202401_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.055..0.055 rows=0 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2
+         ->  Bitmap Heap Scan on fact_sales_202402 fact_sales_50  (cost=4.54..114.53 rows=33 width=7) (actual time=0.078..0.079 rows=0 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Buffers: shared read=2 written=1
+               ->  Bitmap Index Scan on fact_sales_202402_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.078..0.078 rows=0 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2 written=1
+         ->  Bitmap Heap Scan on fact_sales_202403 fact_sales_51  (cost=4.54..114.53 rows=33 width=7) (actual time=0.040..0.040 rows=0 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Buffers: shared read=2 written=1
+               ->  Bitmap Index Scan on fact_sales_202403_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.039..0.039 rows=0 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2 written=1
+         ->  Bitmap Heap Scan on fact_sales_202404 fact_sales_52  (cost=4.54..114.53 rows=33 width=7) (actual time=0.015..0.015 rows=0 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Buffers: shared read=2
+               ->  Bitmap Index Scan on fact_sales_202404_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.011..0.011 rows=0 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2
+         ->  Bitmap Heap Scan on fact_sales_202405 fact_sales_53  (cost=4.54..114.53 rows=33 width=7) (actual time=0.013..0.013 rows=0 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Buffers: shared read=2
+               ->  Bitmap Index Scan on fact_sales_202405_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.013..0.013 rows=0 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2
+         ->  Bitmap Heap Scan on fact_sales_202406 fact_sales_54  (cost=4.54..114.53 rows=33 width=7) (actual time=0.024..0.024 rows=0 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Buffers: shared read=2
+               ->  Bitmap Index Scan on fact_sales_202406_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.020..0.020 rows=0 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2
+         ->  Bitmap Heap Scan on fact_sales_202407 fact_sales_55  (cost=4.54..114.53 rows=33 width=7) (actual time=0.073..0.074 rows=0 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Buffers: shared read=2 written=1
+               ->  Bitmap Index Scan on fact_sales_202407_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.072..0.073 rows=0 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2 written=1
+         ->  Bitmap Heap Scan on fact_sales_202408 fact_sales_56  (cost=4.54..114.53 rows=33 width=7) (actual time=0.025..0.025 rows=0 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Buffers: shared read=2 written=1
+               ->  Bitmap Index Scan on fact_sales_202408_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.023..0.024 rows=0 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2 written=1
+         ->  Bitmap Heap Scan on fact_sales_202409 fact_sales_57  (cost=4.54..114.53 rows=33 width=7) (actual time=0.018..0.019 rows=0 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Buffers: shared read=2
+               ->  Bitmap Index Scan on fact_sales_202409_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.018..0.018 rows=0 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2
+         ->  Bitmap Heap Scan on fact_sales_202410 fact_sales_58  (cost=4.54..114.53 rows=33 width=7) (actual time=0.027..0.027 rows=0 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Buffers: shared read=2
+               ->  Bitmap Index Scan on fact_sales_202410_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.026..0.026 rows=0 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2
+         ->  Bitmap Heap Scan on fact_sales_202411 fact_sales_59  (cost=4.54..114.53 rows=33 width=7) (actual time=0.094..0.094 rows=0 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Buffers: shared read=2 written=1
+               ->  Bitmap Index Scan on fact_sales_202411_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.087..0.087 rows=0 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2 written=1
+         ->  Bitmap Heap Scan on fact_sales_202412 fact_sales_60  (cost=4.54..114.53 rows=33 width=7) (actual time=0.023..0.024 rows=0 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Buffers: shared read=2
+               ->  Bitmap Index Scan on fact_sales_202412_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.023..0.023 rows=0 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2
+         ->  Bitmap Heap Scan on fact_sales_202501 fact_sales_61  (cost=4.54..114.53 rows=33 width=7) (actual time=0.028..0.029 rows=0 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Buffers: shared read=2 written=1
+               ->  Bitmap Index Scan on fact_sales_202501_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.023..0.023 rows=0 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2 written=1
+         ->  Bitmap Heap Scan on fact_sales_202502 fact_sales_62  (cost=4.54..114.51 rows=33 width=7) (actual time=0.011..0.012 rows=0 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Buffers: shared read=2
+               ->  Bitmap Index Scan on fact_sales_202502_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.011..0.011 rows=0 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2
+         ->  Bitmap Heap Scan on fact_sales_202503 fact_sales_63  (cost=4.54..114.53 rows=33 width=7) (actual time=0.063..0.063 rows=0 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Buffers: shared read=2
+               ->  Bitmap Index Scan on fact_sales_202503_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.058..0.058 rows=0 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2
+         ->  Bitmap Heap Scan on fact_sales_202504 fact_sales_64  (cost=4.54..114.53 rows=33 width=7) (actual time=0.024..0.025 rows=0 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Buffers: shared read=2
+               ->  Bitmap Index Scan on fact_sales_202504_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.024..0.024 rows=0 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2
+         ->  Bitmap Heap Scan on fact_sales_202505 fact_sales_65  (cost=4.54..114.53 rows=33 width=7) (actual time=0.043..0.043 rows=0 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Buffers: shared read=2 written=1
+               ->  Bitmap Index Scan on fact_sales_202505_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.042..0.042 rows=0 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2 written=1
+         ->  Bitmap Heap Scan on fact_sales_202506 fact_sales_66  (cost=4.54..114.53 rows=33 width=7) (actual time=0.030..0.030 rows=0 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Buffers: shared read=2 written=1
+               ->  Bitmap Index Scan on fact_sales_202506_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.029..0.029 rows=0 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2 written=1
+         ->  Bitmap Heap Scan on fact_sales_202507 fact_sales_67  (cost=4.54..114.53 rows=33 width=7) (actual time=0.015..0.016 rows=0 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Buffers: shared read=2
+               ->  Bitmap Index Scan on fact_sales_202507_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.015..0.015 rows=0 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2
+         ->  Bitmap Heap Scan on fact_sales_202508 fact_sales_68  (cost=4.54..114.51 rows=33 width=7) (actual time=0.042..0.042 rows=0 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Buffers: shared read=2 written=1
+               ->  Bitmap Index Scan on fact_sales_202508_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.037..0.038 rows=0 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2 written=1
+         ->  Bitmap Heap Scan on fact_sales_202509 fact_sales_69  (cost=4.54..114.53 rows=33 width=7) (actual time=0.015..0.016 rows=0 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Buffers: shared read=2 written=1
+               ->  Bitmap Index Scan on fact_sales_202509_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.015..0.015 rows=0 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2 written=1
+         ->  Bitmap Heap Scan on fact_sales_202510 fact_sales_70  (cost=4.54..114.51 rows=33 width=7) (actual time=0.018..0.019 rows=0 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Buffers: shared read=2
+               ->  Bitmap Index Scan on fact_sales_202510_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.014..0.014 rows=0 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2
+         ->  Bitmap Heap Scan on fact_sales_202511 fact_sales_71  (cost=4.54..114.51 rows=33 width=7) (actual time=0.052..0.052 rows=0 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Buffers: shared read=2
+               ->  Bitmap Index Scan on fact_sales_202511_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.051..0.051 rows=0 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2
+         ->  Bitmap Heap Scan on fact_sales_202512 fact_sales_72  (cost=4.54..114.53 rows=33 width=7) (actual time=0.046..0.046 rows=0 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Buffers: shared read=2 written=1
+               ->  Bitmap Index Scan on fact_sales_202512_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.045..0.045 rows=0 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2 written=1
+         ->  Bitmap Heap Scan on fact_sales_202601 fact_sales_73  (cost=4.54..114.53 rows=33 width=7) (actual time=0.032..0.033 rows=0 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Buffers: shared read=2 written=2
+               ->  Bitmap Index Scan on fact_sales_202601_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.032..0.032 rows=0 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2 written=2
+         ->  Bitmap Heap Scan on fact_sales_202602 fact_sales_74  (cost=4.54..114.53 rows=33 width=7) (actual time=0.035..0.035 rows=0 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Buffers: shared read=2
+               ->  Bitmap Index Scan on fact_sales_202602_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.034..0.034 rows=0 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2
+         ->  Bitmap Heap Scan on fact_sales_202603 fact_sales_75  (cost=4.54..114.55 rows=33 width=7) (actual time=0.025..0.026 rows=0 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Buffers: shared read=2
+               ->  Bitmap Index Scan on fact_sales_202603_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.021..0.021 rows=0 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2
+         ->  Bitmap Heap Scan on fact_sales_202604 fact_sales_76  (cost=4.54..114.53 rows=33 width=7) (actual time=0.022..0.022 rows=0 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Buffers: shared read=2
+               ->  Bitmap Index Scan on fact_sales_202604_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.021..0.021 rows=0 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2
+         ->  Bitmap Heap Scan on fact_sales_202605 fact_sales_77  (cost=4.54..114.53 rows=33 width=7) (actual time=0.025..0.026 rows=0 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Buffers: shared read=2
+               ->  Bitmap Index Scan on fact_sales_202605_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.021..0.021 rows=0 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2
+         ->  Bitmap Heap Scan on fact_sales_202606 fact_sales_78  (cost=4.54..114.53 rows=33 width=7) (actual time=0.022..0.022 rows=0 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Buffers: shared read=2
+               ->  Bitmap Index Scan on fact_sales_202606_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.021..0.021 rows=0 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2
+         ->  Bitmap Heap Scan on fact_sales_202607 fact_sales_79  (cost=4.54..114.53 rows=33 width=7) (actual time=0.082..0.082 rows=0 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Buffers: shared read=2 written=1
+               ->  Bitmap Index Scan on fact_sales_202607_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.081..0.081 rows=0 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2 written=1
+         ->  Bitmap Heap Scan on fact_sales_202608 fact_sales_80  (cost=4.54..114.53 rows=33 width=7) (actual time=0.031..0.031 rows=0 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Buffers: shared read=2 written=1
+               ->  Bitmap Index Scan on fact_sales_202608_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.030..0.030 rows=0 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2 written=1
+         ->  Bitmap Heap Scan on fact_sales_202609 fact_sales_81  (cost=4.54..114.55 rows=33 width=7) (actual time=0.053..0.053 rows=0 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Buffers: shared read=2
+               ->  Bitmap Index Scan on fact_sales_202609_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.052..0.052 rows=0 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2
+         ->  Bitmap Heap Scan on fact_sales_202610 fact_sales_82  (cost=4.54..114.55 rows=33 width=7) (actual time=0.019..0.019 rows=0 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Buffers: shared read=2
+               ->  Bitmap Index Scan on fact_sales_202610_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.014..0.014 rows=0 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2
+         ->  Bitmap Heap Scan on fact_sales_202611 fact_sales_83  (cost=4.54..114.55 rows=33 width=7) (actual time=0.074..0.128 rows=8 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Heap Blocks: exact=8
+               Buffers: shared hit=8 read=2 written=1
+               ->  Bitmap Index Scan on fact_sales_202611_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.059..0.060 rows=8 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2 written=1
+         ->  Bitmap Heap Scan on fact_sales_202612 fact_sales_84  (cost=4.54..114.55 rows=33 width=7) (actual time=0.089..0.495 rows=32 loops=1)
+               Recheck Cond: (product_sk = '202872479643300484'::bigint)
+               Heap Blocks: exact=32
+               Buffers: shared read=34 written=7
+               ->  Bitmap Index Scan on fact_sales_202612_product_sk_idx  (cost=0.00..4.53 rows=33 width=0) (actual time=0.071..0.071 rows=32 loops=1)
+                     Index Cond: (product_sk = '202872479643300484'::bigint)
+                     Buffers: shared read=2
+         ->  Seq Scan on fact_sales_202701 fact_sales_85  (cost=0.00..0.00 rows=1 width=20) (actual time=0.006..0.006 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202702 fact_sales_86  (cost=0.00..0.00 rows=1 width=20) (actual time=0.004..0.004 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202703 fact_sales_87  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202704 fact_sales_88  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202705 fact_sales_89  (cost=0.00..0.00 rows=1 width=20) (actual time=0.009..0.009 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202706 fact_sales_90  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202707 fact_sales_91  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202708 fact_sales_92  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202709 fact_sales_93  (cost=0.00..0.00 rows=1 width=20) (actual time=0.007..0.007 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202710 fact_sales_94  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202711 fact_sales_95  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202712 fact_sales_96  (cost=0.00..0.00 rows=1 width=20) (actual time=0.006..0.006 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202801 fact_sales_97  (cost=0.00..0.00 rows=1 width=20) (actual time=0.006..0.006 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202802 fact_sales_98  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202803 fact_sales_99  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202804 fact_sales_100  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202805 fact_sales_101  (cost=0.00..0.00 rows=1 width=20) (actual time=0.006..0.006 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202806 fact_sales_102  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202807 fact_sales_103  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202808 fact_sales_104  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202809 fact_sales_105  (cost=0.00..0.00 rows=1 width=20) (actual time=0.007..0.007 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202810 fact_sales_106  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202811 fact_sales_107  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202812 fact_sales_108  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202901 fact_sales_109  (cost=0.00..0.00 rows=1 width=20) (actual time=0.006..0.006 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202902 fact_sales_110  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202903 fact_sales_111  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202904 fact_sales_112  (cost=0.00..0.00 rows=1 width=20) (actual time=0.006..0.006 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202905 fact_sales_113  (cost=0.00..0.00 rows=1 width=20) (actual time=0.006..0.006 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202906 fact_sales_114  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202907 fact_sales_115  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202908 fact_sales_116  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202909 fact_sales_117  (cost=0.00..0.00 rows=1 width=20) (actual time=0.006..0.006 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202910 fact_sales_118  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.003 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202911 fact_sales_119  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_202912 fact_sales_120  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+         ->  Seq Scan on fact_sales_default fact_sales_121  (cost=0.00..0.00 rows=1 width=20) (actual time=0.006..0.006 rows=0 loops=1)
+               Filter: (product_sk = '202872479643300484'::bigint)
+ Planning:
+   Buffers: shared hit=10995 read=548 written=114
+ Planning Time: 64.799 ms
+ Execution Time: 4.879 ms
+(396 rows)
+
+=== Q3 fact_sales: order_id lookup
+                                                                                 QUERY PLAN                                                                                  
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=0.00..301.28 rows=1 width=63) (actual time=1.646..1.666 rows=1 loops=1)
+   Buffers: shared read=73 written=7
+   ->  Append  (cost=0.00..300.46 rows=160 width=37) (actual time=0.282..1.651 rows=5 loops=1)
+         Buffers: shared read=73 written=7
+         ->  Seq Scan on fact_sales_202001 fact_sales_1  (cost=0.00..0.00 rows=1 width=52) (actual time=0.007..0.008 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202002 fact_sales_2  (cost=0.00..0.00 rows=1 width=52) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202003 fact_sales_3  (cost=0.00..0.00 rows=1 width=52) (actual time=0.006..0.006 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202004 fact_sales_4  (cost=0.00..0.00 rows=1 width=52) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202005 fact_sales_5  (cost=0.00..0.00 rows=1 width=52) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202006 fact_sales_6  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202007 fact_sales_7  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202008 fact_sales_8  (cost=0.00..0.00 rows=1 width=52) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202009 fact_sales_9  (cost=0.00..0.00 rows=1 width=52) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202010 fact_sales_10  (cost=0.00..0.00 rows=1 width=52) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202011 fact_sales_11  (cost=0.00..0.00 rows=1 width=52) (actual time=0.006..0.006 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202012 fact_sales_12  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202101 fact_sales_13  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202102 fact_sales_14  (cost=0.00..0.00 rows=1 width=52) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202103 fact_sales_15  (cost=0.00..0.00 rows=1 width=52) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202104 fact_sales_16  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202105 fact_sales_17  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202106 fact_sales_18  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202107 fact_sales_19  (cost=0.00..0.00 rows=1 width=52) (actual time=0.005..0.005 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202108 fact_sales_20  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202109 fact_sales_21  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202110 fact_sales_22  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202111 fact_sales_23  (cost=0.00..0.00 rows=1 width=52) (actual time=0.005..0.005 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202112 fact_sales_24  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202201 fact_sales_25  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202202 fact_sales_26  (cost=0.00..0.00 rows=1 width=52) (actual time=0.005..0.005 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202203 fact_sales_27  (cost=0.00..0.00 rows=1 width=52) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202204 fact_sales_28  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202205 fact_sales_29  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202206 fact_sales_30  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202207 fact_sales_31  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202208 fact_sales_32  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202209 fact_sales_33  (cost=0.00..0.00 rows=1 width=52) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202210 fact_sales_34  (cost=0.00..0.00 rows=1 width=52) (actual time=0.005..0.005 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202211 fact_sales_35  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202212 fact_sales_36  (cost=0.00..0.00 rows=1 width=52) (actual time=0.006..0.006 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202301 fact_sales_37  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202302 fact_sales_38  (cost=0.00..0.00 rows=1 width=52) (actual time=0.061..0.061 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202303 fact_sales_39  (cost=0.00..0.00 rows=1 width=52) (actual time=0.004..0.005 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202304 fact_sales_40  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202305 fact_sales_41  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202306 fact_sales_42  (cost=0.00..0.00 rows=1 width=52) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202307 fact_sales_43  (cost=0.00..0.00 rows=1 width=52) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202308 fact_sales_44  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202309 fact_sales_45  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202310 fact_sales_46  (cost=0.00..0.00 rows=1 width=52) (actual time=0.006..0.006 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202311 fact_sales_47  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202312 fact_sales_48  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Index Scan using fact_sales_202401_order_id_idx on fact_sales_202401 fact_sales_49  (cost=0.29..8.38 rows=5 width=20) (actual time=0.104..0.107 rows=5 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=3
+         ->  Index Scan using fact_sales_202402_order_id_idx on fact_sales_202402 fact_sales_50  (cost=0.29..8.32 rows=2 width=20) (actual time=0.034..0.034 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_sales_202403_order_id_idx on fact_sales_202403 fact_sales_51  (cost=0.29..8.32 rows=2 width=20) (actual time=0.031..0.031 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_sales_202404_order_id_idx on fact_sales_202404 fact_sales_52  (cost=0.29..8.32 rows=2 width=20) (actual time=0.040..0.040 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_sales_202405_order_id_idx on fact_sales_202405 fact_sales_53  (cost=0.29..8.32 rows=2 width=20) (actual time=0.087..0.087 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2 written=2
+         ->  Index Scan using fact_sales_202406_order_id_idx on fact_sales_202406 fact_sales_54  (cost=0.29..8.32 rows=2 width=20) (actual time=0.034..0.034 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_sales_202407_order_id_idx on fact_sales_202407 fact_sales_55  (cost=0.29..8.32 rows=2 width=20) (actual time=0.031..0.031 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_sales_202408_order_id_idx on fact_sales_202408 fact_sales_56  (cost=0.29..8.32 rows=2 width=20) (actual time=0.079..0.079 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_sales_202409_order_id_idx on fact_sales_202409 fact_sales_57  (cost=0.29..8.32 rows=2 width=20) (actual time=0.034..0.034 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_sales_202410_order_id_idx on fact_sales_202410 fact_sales_58  (cost=0.29..8.32 rows=2 width=20) (actual time=0.026..0.026 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_sales_202411_order_id_idx on fact_sales_202411 fact_sales_59  (cost=0.29..8.32 rows=2 width=20) (actual time=0.026..0.026 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_sales_202412_order_id_idx on fact_sales_202412 fact_sales_60  (cost=0.29..8.32 rows=2 width=20) (actual time=0.026..0.026 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_sales_202501_order_id_idx on fact_sales_202501 fact_sales_61  (cost=0.29..8.32 rows=2 width=20) (actual time=0.026..0.026 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_sales_202502_order_id_idx on fact_sales_202502 fact_sales_62  (cost=0.29..8.32 rows=2 width=20) (actual time=0.026..0.026 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_sales_202503_order_id_idx on fact_sales_202503 fact_sales_63  (cost=0.29..8.32 rows=2 width=20) (actual time=0.054..0.054 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2 written=1
+         ->  Index Scan using fact_sales_202504_order_id_idx on fact_sales_202504 fact_sales_64  (cost=0.29..8.32 rows=2 width=20) (actual time=0.035..0.035 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2 written=2
+         ->  Index Scan using fact_sales_202505_order_id_idx on fact_sales_202505 fact_sales_65  (cost=0.29..8.32 rows=2 width=20) (actual time=0.033..0.033 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_sales_202506_order_id_idx on fact_sales_202506 fact_sales_66  (cost=0.29..8.32 rows=2 width=20) (actual time=0.025..0.026 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_sales_202507_order_id_idx on fact_sales_202507 fact_sales_67  (cost=0.29..8.32 rows=2 width=20) (actual time=0.026..0.026 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_sales_202508_order_id_idx on fact_sales_202508 fact_sales_68  (cost=0.29..8.32 rows=2 width=20) (actual time=0.026..0.026 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_sales_202509_order_id_idx on fact_sales_202509 fact_sales_69  (cost=0.29..8.32 rows=2 width=20) (actual time=0.050..0.050 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_sales_202510_order_id_idx on fact_sales_202510 fact_sales_70  (cost=0.29..8.32 rows=2 width=20) (actual time=0.032..0.032 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_sales_202511_order_id_idx on fact_sales_202511 fact_sales_71  (cost=0.29..8.32 rows=2 width=20) (actual time=0.027..0.027 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_sales_202512_order_id_idx on fact_sales_202512 fact_sales_72  (cost=0.29..8.32 rows=2 width=20) (actual time=0.026..0.026 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_sales_202601_order_id_idx on fact_sales_202601 fact_sales_73  (cost=0.29..8.32 rows=2 width=20) (actual time=0.027..0.028 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_sales_202602_order_id_idx on fact_sales_202602 fact_sales_74  (cost=0.29..8.32 rows=2 width=20) (actual time=0.025..0.025 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_sales_202603_order_id_idx on fact_sales_202603 fact_sales_75  (cost=0.29..8.32 rows=2 width=20) (actual time=0.063..0.063 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2 written=2
+         ->  Index Scan using fact_sales_202604_order_id_idx on fact_sales_202604 fact_sales_76  (cost=0.29..8.32 rows=2 width=20) (actual time=0.035..0.035 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_sales_202605_order_id_idx on fact_sales_202605 fact_sales_77  (cost=0.29..8.32 rows=2 width=20) (actual time=0.024..0.024 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_sales_202606_order_id_idx on fact_sales_202606 fact_sales_78  (cost=0.29..8.32 rows=2 width=20) (actual time=0.029..0.029 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_sales_202607_order_id_idx on fact_sales_202607 fact_sales_79  (cost=0.29..8.32 rows=2 width=20) (actual time=0.036..0.036 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_sales_202608_order_id_idx on fact_sales_202608 fact_sales_80  (cost=0.29..8.32 rows=2 width=20) (actual time=0.036..0.036 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_sales_202609_order_id_idx on fact_sales_202609 fact_sales_81  (cost=0.29..8.32 rows=2 width=20) (actual time=0.032..0.032 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_sales_202610_order_id_idx on fact_sales_202610 fact_sales_82  (cost=0.29..8.32 rows=2 width=20) (actual time=0.032..0.032 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_sales_202611_order_id_idx on fact_sales_202611 fact_sales_83  (cost=0.29..8.32 rows=2 width=20) (actual time=0.046..0.046 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_sales_202612_order_id_idx on fact_sales_202612 fact_sales_84  (cost=0.29..8.32 rows=2 width=20) (actual time=0.033..0.033 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Seq Scan on fact_sales_202701 fact_sales_85  (cost=0.00..0.00 rows=1 width=52) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202702 fact_sales_86  (cost=0.00..0.00 rows=1 width=52) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202703 fact_sales_87  (cost=0.00..0.00 rows=1 width=52) (actual time=0.006..0.006 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202704 fact_sales_88  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202705 fact_sales_89  (cost=0.00..0.00 rows=1 width=52) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202706 fact_sales_90  (cost=0.00..0.00 rows=1 width=52) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202707 fact_sales_91  (cost=0.00..0.00 rows=1 width=52) (actual time=0.005..0.005 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202708 fact_sales_92  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202709 fact_sales_93  (cost=0.00..0.00 rows=1 width=52) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202710 fact_sales_94  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202711 fact_sales_95  (cost=0.00..0.00 rows=1 width=52) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202712 fact_sales_96  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202801 fact_sales_97  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202802 fact_sales_98  (cost=0.00..0.00 rows=1 width=52) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202803 fact_sales_99  (cost=0.00..0.00 rows=1 width=52) (actual time=0.005..0.006 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202804 fact_sales_100  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202805 fact_sales_101  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202806 fact_sales_102  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202807 fact_sales_103  (cost=0.00..0.00 rows=1 width=52) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202808 fact_sales_104  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202809 fact_sales_105  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202810 fact_sales_106  (cost=0.00..0.00 rows=1 width=52) (actual time=0.005..0.005 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202811 fact_sales_107  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202812 fact_sales_108  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202901 fact_sales_109  (cost=0.00..0.00 rows=1 width=52) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202902 fact_sales_110  (cost=0.00..0.00 rows=1 width=52) (actual time=0.005..0.005 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202903 fact_sales_111  (cost=0.00..0.00 rows=1 width=52) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202904 fact_sales_112  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202905 fact_sales_113  (cost=0.00..0.00 rows=1 width=52) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202906 fact_sales_114  (cost=0.00..0.00 rows=1 width=52) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202907 fact_sales_115  (cost=0.00..0.00 rows=1 width=52) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202908 fact_sales_116  (cost=0.00..0.00 rows=1 width=52) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202909 fact_sales_117  (cost=0.00..0.00 rows=1 width=52) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202910 fact_sales_118  (cost=0.00..0.00 rows=1 width=52) (actual time=0.005..0.005 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202911 fact_sales_119  (cost=0.00..0.00 rows=1 width=52) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_202912 fact_sales_120  (cost=0.00..0.00 rows=1 width=52) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_sales_default fact_sales_121  (cost=0.00..0.00 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+ Planning:
+   Buffers: shared hit=780
+ Planning Time: 8.502 ms
+ Execution Time: 2.543 ms
+(286 rows)
+
+=== Q4 fact_sales: store + one month
+                                                                             QUERY PLAN                                                                              
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=807.08..809.76 rows=1072 width=36) (actual time=5.215..5.219 rows=30 loops=1)
+   Sort Key: fact_sales.order_date
+   Sort Method: quicksort  Memory: 26kB
+   Buffers: shared hit=567 read=4 written=3
+   ->  HashAggregate  (cost=737.05..753.13 rows=1072 width=36) (actual time=5.169..5.190 rows=30 loops=1)
+         Group Key: fact_sales.order_date
+         Batches: 1  Memory Usage: 81kB
+         Buffers: shared hit=564 read=4 written=3
+         ->  Bitmap Heap Scan on fact_sales_202611 fact_sales  (cost=41.50..725.59 rows=2291 width=11) (actual time=0.520..4.437 rows=2291 loops=1)
+               Recheck Cond: ((store_sk = '578677625874587664'::bigint) AND (order_date >= '2026-11-01'::date) AND (order_date < '2026-12-01'::date))
+               Heap Blocks: exact=564
+               Buffers: shared hit=564 read=4 written=3
+               ->  Bitmap Index Scan on fact_sales_202611_store_sk_order_date_idx  (cost=0.00..40.93 rows=2291 width=0) (actual time=0.400..0.401 rows=2291 loops=1)
+                     Index Cond: ((store_sk = '578677625874587664'::bigint) AND (order_date >= '2026-11-01'::date) AND (order_date < '2026-12-01'::date))
+                     Buffers: shared read=4 written=3
+ Planning:
+   Buffers: shared hit=1
+ Planning Time: 0.396 ms
+ Execution Time: 5.310 ms
+(19 rows)
+
+=== Q5 fact_payments: order_id lookup
+                                                                                     QUERY PLAN                                                                                      
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=300.19..300.21 rows=1 width=40) (actual time=1.857..1.890 rows=1 loops=1)
+   Buffers: shared read=73
+   ->  Append  (cost=0.00..299.59 rows=121 width=16) (actual time=0.313..1.865 rows=1 loops=1)
+         Buffers: shared read=73
+         ->  Seq Scan on fact_payments_202001 fact_payments_1  (cost=0.00..0.00 rows=1 width=20) (actual time=0.018..0.018 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202002 fact_payments_2  (cost=0.00..0.00 rows=1 width=20) (actual time=0.004..0.005 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202003 fact_payments_3  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.004 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202004 fact_payments_4  (cost=0.00..0.00 rows=1 width=20) (actual time=0.004..0.004 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202005 fact_payments_5  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.004 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202006 fact_payments_6  (cost=0.00..0.00 rows=1 width=20) (actual time=0.004..0.004 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202007 fact_payments_7  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202008 fact_payments_8  (cost=0.00..0.00 rows=1 width=20) (actual time=0.004..0.004 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202009 fact_payments_9  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.004 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202010 fact_payments_10  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202011 fact_payments_11  (cost=0.00..0.00 rows=1 width=20) (actual time=0.004..0.004 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202012 fact_payments_12  (cost=0.00..0.00 rows=1 width=20) (actual time=0.004..0.004 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202101 fact_payments_13  (cost=0.00..0.00 rows=1 width=20) (actual time=0.004..0.004 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202102 fact_payments_14  (cost=0.00..0.00 rows=1 width=20) (actual time=0.005..0.005 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202103 fact_payments_15  (cost=0.00..0.00 rows=1 width=20) (actual time=0.005..0.005 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202104 fact_payments_16  (cost=0.00..0.00 rows=1 width=20) (actual time=0.004..0.004 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202105 fact_payments_17  (cost=0.00..0.00 rows=1 width=20) (actual time=0.004..0.005 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202106 fact_payments_18  (cost=0.00..0.00 rows=1 width=20) (actual time=0.004..0.004 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202107 fact_payments_19  (cost=0.00..0.00 rows=1 width=20) (actual time=0.004..0.004 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202108 fact_payments_20  (cost=0.00..0.00 rows=1 width=20) (actual time=0.004..0.004 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202109 fact_payments_21  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202110 fact_payments_22  (cost=0.00..0.00 rows=1 width=20) (actual time=0.004..0.004 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202111 fact_payments_23  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202112 fact_payments_24  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.004 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202201 fact_payments_25  (cost=0.00..0.00 rows=1 width=20) (actual time=0.004..0.004 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202202 fact_payments_26  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202203 fact_payments_27  (cost=0.00..0.00 rows=1 width=20) (actual time=0.004..0.004 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202204 fact_payments_28  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202205 fact_payments_29  (cost=0.00..0.00 rows=1 width=20) (actual time=0.004..0.004 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202206 fact_payments_30  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202207 fact_payments_31  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202208 fact_payments_32  (cost=0.00..0.00 rows=1 width=20) (actual time=0.004..0.004 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202209 fact_payments_33  (cost=0.00..0.00 rows=1 width=20) (actual time=0.004..0.004 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202210 fact_payments_34  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202211 fact_payments_35  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202212 fact_payments_36  (cost=0.00..0.00 rows=1 width=20) (actual time=0.010..0.010 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202301 fact_payments_37  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.004 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202302 fact_payments_38  (cost=0.00..0.00 rows=1 width=20) (actual time=0.004..0.004 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202303 fact_payments_39  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202304 fact_payments_40  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202305 fact_payments_41  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202306 fact_payments_42  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.004 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202307 fact_payments_43  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.004 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202308 fact_payments_44  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202309 fact_payments_45  (cost=0.00..0.00 rows=1 width=20) (actual time=0.004..0.004 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202310 fact_payments_46  (cost=0.00..0.00 rows=1 width=20) (actual time=0.004..0.004 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202311 fact_payments_47  (cost=0.00..0.00 rows=1 width=20) (actual time=0.005..0.005 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202312 fact_payments_48  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Index Scan using fact_payments_202401_order_id_idx on fact_payments_202401 fact_payments_49  (cost=0.29..8.30 rows=1 width=8) (actual time=0.100..0.101 rows=1 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=3
+         ->  Index Scan using fact_payments_202402_order_id_idx on fact_payments_202402 fact_payments_50  (cost=0.29..8.30 rows=1 width=8) (actual time=0.033..0.033 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_payments_202403_order_id_idx on fact_payments_202403 fact_payments_51  (cost=0.29..8.30 rows=1 width=8) (actual time=0.037..0.037 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_payments_202404_order_id_idx on fact_payments_202404 fact_payments_52  (cost=0.29..8.30 rows=1 width=8) (actual time=0.033..0.033 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_payments_202405_order_id_idx on fact_payments_202405 fact_payments_53  (cost=0.29..8.30 rows=1 width=8) (actual time=0.026..0.026 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_payments_202406_order_id_idx on fact_payments_202406 fact_payments_54  (cost=0.29..8.30 rows=1 width=8) (actual time=0.027..0.028 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_payments_202407_order_id_idx on fact_payments_202407 fact_payments_55  (cost=0.29..8.30 rows=1 width=8) (actual time=0.028..0.028 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_payments_202408_order_id_idx on fact_payments_202408 fact_payments_56  (cost=0.29..8.30 rows=1 width=8) (actual time=0.025..0.025 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_payments_202409_order_id_idx on fact_payments_202409 fact_payments_57  (cost=0.29..8.30 rows=1 width=8) (actual time=0.146..0.146 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_payments_202410_order_id_idx on fact_payments_202410 fact_payments_58  (cost=0.29..8.30 rows=1 width=8) (actual time=0.033..0.034 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_payments_202411_order_id_idx on fact_payments_202411 fact_payments_59  (cost=0.29..8.30 rows=1 width=8) (actual time=0.022..0.023 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_payments_202412_order_id_idx on fact_payments_202412 fact_payments_60  (cost=0.29..8.30 rows=1 width=8) (actual time=0.026..0.026 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_payments_202501_order_id_idx on fact_payments_202501 fact_payments_61  (cost=0.29..8.30 rows=1 width=8) (actual time=0.028..0.028 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_payments_202502_order_id_idx on fact_payments_202502 fact_payments_62  (cost=0.29..8.30 rows=1 width=8) (actual time=0.025..0.025 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_payments_202503_order_id_idx on fact_payments_202503 fact_payments_63  (cost=0.29..8.30 rows=1 width=8) (actual time=0.026..0.026 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_payments_202504_order_id_idx on fact_payments_202504 fact_payments_64  (cost=0.29..8.30 rows=1 width=8) (actual time=0.024..0.024 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_payments_202505_order_id_idx on fact_payments_202505 fact_payments_65  (cost=0.29..8.30 rows=1 width=8) (actual time=0.025..0.025 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_payments_202506_order_id_idx on fact_payments_202506 fact_payments_66  (cost=0.29..8.30 rows=1 width=8) (actual time=0.027..0.027 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_payments_202507_order_id_idx on fact_payments_202507 fact_payments_67  (cost=0.29..8.30 rows=1 width=8) (actual time=0.057..0.057 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_payments_202508_order_id_idx on fact_payments_202508 fact_payments_68  (cost=0.29..8.30 rows=1 width=8) (actual time=0.047..0.048 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_payments_202509_order_id_idx on fact_payments_202509 fact_payments_69  (cost=0.29..8.30 rows=1 width=8) (actual time=0.042..0.042 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_payments_202510_order_id_idx on fact_payments_202510 fact_payments_70  (cost=0.29..8.30 rows=1 width=8) (actual time=0.051..0.051 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_payments_202511_order_id_idx on fact_payments_202511 fact_payments_71  (cost=0.29..8.30 rows=1 width=8) (actual time=0.083..0.083 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_payments_202512_order_id_idx on fact_payments_202512 fact_payments_72  (cost=0.29..8.30 rows=1 width=8) (actual time=0.046..0.046 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_payments_202601_order_id_idx on fact_payments_202601 fact_payments_73  (cost=0.29..8.30 rows=1 width=8) (actual time=0.041..0.041 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_payments_202602_order_id_idx on fact_payments_202602 fact_payments_74  (cost=0.29..8.30 rows=1 width=8) (actual time=0.030..0.030 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_payments_202603_order_id_idx on fact_payments_202603 fact_payments_75  (cost=0.29..8.30 rows=1 width=8) (actual time=0.024..0.024 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_payments_202604_order_id_idx on fact_payments_202604 fact_payments_76  (cost=0.29..8.30 rows=1 width=8) (actual time=0.024..0.024 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_payments_202605_order_id_idx on fact_payments_202605 fact_payments_77  (cost=0.29..8.30 rows=1 width=8) (actual time=0.027..0.027 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_payments_202606_order_id_idx on fact_payments_202606 fact_payments_78  (cost=0.29..8.30 rows=1 width=8) (actual time=0.061..0.061 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_payments_202607_order_id_idx on fact_payments_202607 fact_payments_79  (cost=0.29..8.30 rows=1 width=8) (actual time=0.043..0.043 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_payments_202608_order_id_idx on fact_payments_202608 fact_payments_80  (cost=0.29..8.30 rows=1 width=8) (actual time=0.033..0.033 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_payments_202609_order_id_idx on fact_payments_202609 fact_payments_81  (cost=0.29..8.30 rows=1 width=8) (actual time=0.035..0.035 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_payments_202610_order_id_idx on fact_payments_202610 fact_payments_82  (cost=0.29..8.30 rows=1 width=8) (actual time=0.080..0.080 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_payments_202611_order_id_idx on fact_payments_202611 fact_payments_83  (cost=0.29..8.30 rows=1 width=8) (actual time=0.027..0.027 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Index Scan using fact_payments_202612_order_id_idx on fact_payments_202612 fact_payments_84  (cost=0.29..8.30 rows=1 width=8) (actual time=0.026..0.026 rows=0 loops=1)
+               Index Cond: (order_id = 'ORD000000035'::text)
+               Buffers: shared read=2
+         ->  Seq Scan on fact_payments_202701 fact_payments_85  (cost=0.00..0.00 rows=1 width=20) (actual time=0.008..0.008 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202702 fact_payments_86  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.004 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202703 fact_payments_87  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202704 fact_payments_88  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202705 fact_payments_89  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202706 fact_payments_90  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202707 fact_payments_91  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202708 fact_payments_92  (cost=0.00..0.00 rows=1 width=20) (actual time=0.006..0.006 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202709 fact_payments_93  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202710 fact_payments_94  (cost=0.00..0.00 rows=1 width=20) (actual time=0.004..0.004 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202711 fact_payments_95  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202712 fact_payments_96  (cost=0.00..0.00 rows=1 width=20) (actual time=0.004..0.004 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202801 fact_payments_97  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202802 fact_payments_98  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202803 fact_payments_99  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202804 fact_payments_100  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202805 fact_payments_101  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202806 fact_payments_102  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202807 fact_payments_103  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202808 fact_payments_104  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202809 fact_payments_105  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202810 fact_payments_106  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202811 fact_payments_107  (cost=0.00..0.00 rows=1 width=20) (actual time=0.004..0.004 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202812 fact_payments_108  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202901 fact_payments_109  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202902 fact_payments_110  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202903 fact_payments_111  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202904 fact_payments_112  (cost=0.00..0.00 rows=1 width=20) (actual time=0.007..0.008 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202905 fact_payments_113  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202906 fact_payments_114  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202907 fact_payments_115  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202908 fact_payments_116  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202909 fact_payments_117  (cost=0.00..0.00 rows=1 width=20) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202910 fact_payments_118  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202911 fact_payments_119  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_202912 fact_payments_120  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+         ->  Seq Scan on fact_payments_default fact_payments_121  (cost=0.00..0.00 rows=1 width=20) (actual time=0.002..0.003 rows=0 loops=1)
+               Filter: (order_id = 'ORD000000035'::text)
+ Planning:
+   Buffers: shared hit=9048 read=363 written=93
+ Planning Time: 43.053 ms
+ Execution Time: 2.609 ms
+(286 rows)
+
+=== Q6 fact_inventory_snapshot: product + store latest
+                                                                                                                    QUERY PLAN                                                                                                                     
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=21.14..29.20 rows=1 width=27) (actual time=1.884..1.905 rows=1 loops=1)
+   Buffers: shared hit=218 read=25
+   ->  Merge Append  (cost=21.14..996.35 rows=121 width=27) (actual time=1.880..1.900 rows=1 loops=1)
+         Sort Key: fact_inventory_snapshot.snapshot_date DESC
+         Buffers: shared hit=218 read=25
+         ->  Index Scan Backward using fact_inventory_snapshot_20200_product_sk_store_sk_snapshot__idx on fact_inventory_snapshot_202001 fact_inventory_snapshot_1  (cost=0.12..8.14 rows=1 width=28) (actual time=0.019..0.019 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20200_product_sk_store_sk_snapshot_idx1 on fact_inventory_snapshot_202002 fact_inventory_snapshot_2  (cost=0.12..8.14 rows=1 width=28) (actual time=0.012..0.012 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20200_product_sk_store_sk_snapshot_idx2 on fact_inventory_snapshot_202003 fact_inventory_snapshot_3  (cost=0.12..8.14 rows=1 width=28) (actual time=0.011..0.011 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20200_product_sk_store_sk_snapshot_idx3 on fact_inventory_snapshot_202004 fact_inventory_snapshot_4  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20200_product_sk_store_sk_snapshot_idx4 on fact_inventory_snapshot_202005 fact_inventory_snapshot_5  (cost=0.12..8.14 rows=1 width=28) (actual time=0.023..0.023 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20200_product_sk_store_sk_snapshot_idx5 on fact_inventory_snapshot_202006 fact_inventory_snapshot_6  (cost=0.12..8.14 rows=1 width=28) (actual time=0.011..0.011 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20200_product_sk_store_sk_snapshot_idx6 on fact_inventory_snapshot_202007 fact_inventory_snapshot_7  (cost=0.12..8.14 rows=1 width=28) (actual time=0.035..0.035 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20200_product_sk_store_sk_snapshot_idx7 on fact_inventory_snapshot_202008 fact_inventory_snapshot_8  (cost=0.12..8.14 rows=1 width=28) (actual time=0.011..0.011 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20200_product_sk_store_sk_snapshot_idx8 on fact_inventory_snapshot_202009 fact_inventory_snapshot_9  (cost=0.12..8.14 rows=1 width=28) (actual time=0.031..0.031 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20201_product_sk_store_sk_snapshot__idx on fact_inventory_snapshot_202010 fact_inventory_snapshot_10  (cost=0.12..8.14 rows=1 width=28) (actual time=0.039..0.039 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20201_product_sk_store_sk_snapshot_idx1 on fact_inventory_snapshot_202011 fact_inventory_snapshot_11  (cost=0.12..8.14 rows=1 width=28) (actual time=0.011..0.011 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20201_product_sk_store_sk_snapshot_idx2 on fact_inventory_snapshot_202012 fact_inventory_snapshot_12  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.011 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20210_product_sk_store_sk_snapshot__idx on fact_inventory_snapshot_202101 fact_inventory_snapshot_13  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20210_product_sk_store_sk_snapshot_idx1 on fact_inventory_snapshot_202102 fact_inventory_snapshot_14  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.011 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20210_product_sk_store_sk_snapshot_idx2 on fact_inventory_snapshot_202103 fact_inventory_snapshot_15  (cost=0.12..8.14 rows=1 width=28) (actual time=0.017..0.017 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20210_product_sk_store_sk_snapshot_idx3 on fact_inventory_snapshot_202104 fact_inventory_snapshot_16  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20210_product_sk_store_sk_snapshot_idx4 on fact_inventory_snapshot_202105 fact_inventory_snapshot_17  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20210_product_sk_store_sk_snapshot_idx5 on fact_inventory_snapshot_202106 fact_inventory_snapshot_18  (cost=0.12..8.14 rows=1 width=28) (actual time=0.011..0.011 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20210_product_sk_store_sk_snapshot_idx6 on fact_inventory_snapshot_202107 fact_inventory_snapshot_19  (cost=0.12..8.14 rows=1 width=28) (actual time=0.016..0.016 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20210_product_sk_store_sk_snapshot_idx7 on fact_inventory_snapshot_202108 fact_inventory_snapshot_20  (cost=0.12..8.14 rows=1 width=28) (actual time=0.016..0.016 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20210_product_sk_store_sk_snapshot_idx8 on fact_inventory_snapshot_202109 fact_inventory_snapshot_21  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20211_product_sk_store_sk_snapshot__idx on fact_inventory_snapshot_202110 fact_inventory_snapshot_22  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20211_product_sk_store_sk_snapshot_idx1 on fact_inventory_snapshot_202111 fact_inventory_snapshot_23  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20211_product_sk_store_sk_snapshot_idx2 on fact_inventory_snapshot_202112 fact_inventory_snapshot_24  (cost=0.12..8.14 rows=1 width=28) (actual time=0.094..0.094 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20220_product_sk_store_sk_snapshot__idx on fact_inventory_snapshot_202201 fact_inventory_snapshot_25  (cost=0.12..8.14 rows=1 width=28) (actual time=0.035..0.035 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20220_product_sk_store_sk_snapshot_idx1 on fact_inventory_snapshot_202202 fact_inventory_snapshot_26  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20220_product_sk_store_sk_snapshot_idx2 on fact_inventory_snapshot_202203 fact_inventory_snapshot_27  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20220_product_sk_store_sk_snapshot_idx3 on fact_inventory_snapshot_202204 fact_inventory_snapshot_28  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20220_product_sk_store_sk_snapshot_idx4 on fact_inventory_snapshot_202205 fact_inventory_snapshot_29  (cost=0.12..8.14 rows=1 width=28) (actual time=0.009..0.009 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20220_product_sk_store_sk_snapshot_idx5 on fact_inventory_snapshot_202206 fact_inventory_snapshot_30  (cost=0.12..8.14 rows=1 width=28) (actual time=0.016..0.016 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20220_product_sk_store_sk_snapshot_idx6 on fact_inventory_snapshot_202207 fact_inventory_snapshot_31  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20220_product_sk_store_sk_snapshot_idx7 on fact_inventory_snapshot_202208 fact_inventory_snapshot_32  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20220_product_sk_store_sk_snapshot_idx8 on fact_inventory_snapshot_202209 fact_inventory_snapshot_33  (cost=0.12..8.14 rows=1 width=28) (actual time=0.016..0.016 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20221_product_sk_store_sk_snapshot__idx on fact_inventory_snapshot_202210 fact_inventory_snapshot_34  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20221_product_sk_store_sk_snapshot_idx1 on fact_inventory_snapshot_202211 fact_inventory_snapshot_35  (cost=0.12..8.14 rows=1 width=28) (actual time=0.016..0.017 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20221_product_sk_store_sk_snapshot_idx2 on fact_inventory_snapshot_202212 fact_inventory_snapshot_36  (cost=0.12..8.14 rows=1 width=28) (actual time=0.012..0.012 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20230_product_sk_store_sk_snapshot__idx on fact_inventory_snapshot_202301 fact_inventory_snapshot_37  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20230_product_sk_store_sk_snapshot_idx1 on fact_inventory_snapshot_202302 fact_inventory_snapshot_38  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20230_product_sk_store_sk_snapshot_idx2 on fact_inventory_snapshot_202303 fact_inventory_snapshot_39  (cost=0.12..8.14 rows=1 width=28) (actual time=0.009..0.009 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20230_product_sk_store_sk_snapshot_idx3 on fact_inventory_snapshot_202304 fact_inventory_snapshot_40  (cost=0.12..8.14 rows=1 width=28) (actual time=0.016..0.016 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20230_product_sk_store_sk_snapshot_idx4 on fact_inventory_snapshot_202305 fact_inventory_snapshot_41  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20230_product_sk_store_sk_snapshot_idx5 on fact_inventory_snapshot_202306 fact_inventory_snapshot_42  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20230_product_sk_store_sk_snapshot_idx6 on fact_inventory_snapshot_202307 fact_inventory_snapshot_43  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20230_product_sk_store_sk_snapshot_idx7 on fact_inventory_snapshot_202308 fact_inventory_snapshot_44  (cost=0.12..8.14 rows=1 width=28) (actual time=0.009..0.009 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20230_product_sk_store_sk_snapshot_idx8 on fact_inventory_snapshot_202309 fact_inventory_snapshot_45  (cost=0.12..8.14 rows=1 width=28) (actual time=0.015..0.015 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20231_product_sk_store_sk_snapshot__idx on fact_inventory_snapshot_202310 fact_inventory_snapshot_46  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20231_product_sk_store_sk_snapshot_idx1 on fact_inventory_snapshot_202311 fact_inventory_snapshot_47  (cost=0.12..8.14 rows=1 width=28) (actual time=0.016..0.016 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20231_product_sk_store_sk_snapshot_idx2 on fact_inventory_snapshot_202312 fact_inventory_snapshot_48  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20240_product_sk_store_sk_snapshot__idx on fact_inventory_snapshot_202401 fact_inventory_snapshot_49  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20240_product_sk_store_sk_snapshot_idx1 on fact_inventory_snapshot_202402 fact_inventory_snapshot_50  (cost=0.12..8.14 rows=1 width=28) (actual time=0.015..0.015 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20240_product_sk_store_sk_snapshot_idx2 on fact_inventory_snapshot_202403 fact_inventory_snapshot_51  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20240_product_sk_store_sk_snapshot_idx3 on fact_inventory_snapshot_202404 fact_inventory_snapshot_52  (cost=0.12..8.14 rows=1 width=28) (actual time=0.009..0.009 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20240_product_sk_store_sk_snapshot_idx4 on fact_inventory_snapshot_202405 fact_inventory_snapshot_53  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20240_product_sk_store_sk_snapshot_idx5 on fact_inventory_snapshot_202406 fact_inventory_snapshot_54  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20240_product_sk_store_sk_snapshot_idx6 on fact_inventory_snapshot_202407 fact_inventory_snapshot_55  (cost=0.12..8.14 rows=1 width=28) (actual time=0.015..0.015 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20240_product_sk_store_sk_snapshot_idx7 on fact_inventory_snapshot_202408 fact_inventory_snapshot_56  (cost=0.12..8.14 rows=1 width=28) (actual time=0.009..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20240_product_sk_store_sk_snapshot_idx8 on fact_inventory_snapshot_202409 fact_inventory_snapshot_57  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20241_product_sk_store_sk_snapshot__idx on fact_inventory_snapshot_202410 fact_inventory_snapshot_58  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20241_product_sk_store_sk_snapshot_idx1 on fact_inventory_snapshot_202411 fact_inventory_snapshot_59  (cost=0.12..8.14 rows=1 width=28) (actual time=0.009..0.009 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20241_product_sk_store_sk_snapshot_idx2 on fact_inventory_snapshot_202412 fact_inventory_snapshot_60  (cost=0.12..8.14 rows=1 width=28) (actual time=0.015..0.016 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20250_product_sk_store_sk_snapshot__idx on fact_inventory_snapshot_202501 fact_inventory_snapshot_61  (cost=0.12..8.14 rows=1 width=28) (actual time=0.016..0.016 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20250_product_sk_store_sk_snapshot_idx1 on fact_inventory_snapshot_202502 fact_inventory_snapshot_62  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20250_product_sk_store_sk_snapshot_idx2 on fact_inventory_snapshot_202503 fact_inventory_snapshot_63  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20250_product_sk_store_sk_snapshot_idx3 on fact_inventory_snapshot_202504 fact_inventory_snapshot_64  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20250_product_sk_store_sk_snapshot_idx4 on fact_inventory_snapshot_202505 fact_inventory_snapshot_65  (cost=0.12..8.14 rows=1 width=28) (actual time=0.016..0.016 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20250_product_sk_store_sk_snapshot_idx5 on fact_inventory_snapshot_202506 fact_inventory_snapshot_66  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20250_product_sk_store_sk_snapshot_idx6 on fact_inventory_snapshot_202507 fact_inventory_snapshot_67  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20250_product_sk_store_sk_snapshot_idx7 on fact_inventory_snapshot_202508 fact_inventory_snapshot_68  (cost=0.12..8.14 rows=1 width=28) (actual time=0.009..0.009 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20250_product_sk_store_sk_snapshot_idx8 on fact_inventory_snapshot_202509 fact_inventory_snapshot_69  (cost=0.12..8.14 rows=1 width=28) (actual time=0.009..0.009 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20251_product_sk_store_sk_snapshot__idx on fact_inventory_snapshot_202510 fact_inventory_snapshot_70  (cost=0.12..8.14 rows=1 width=28) (actual time=0.015..0.015 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20251_product_sk_store_sk_snapshot_idx1 on fact_inventory_snapshot_202511 fact_inventory_snapshot_71  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20251_product_sk_store_sk_snapshot_idx2 on fact_inventory_snapshot_202512 fact_inventory_snapshot_72  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20260_product_sk_store_sk_snapshot__idx on fact_inventory_snapshot_202601 fact_inventory_snapshot_73  (cost=0.28..8.30 rows=1 width=16) (actual time=0.048..0.049 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared read=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20260_product_sk_store_sk_snapshot_idx1 on fact_inventory_snapshot_202602 fact_inventory_snapshot_74  (cost=0.28..8.30 rows=1 width=16) (actual time=0.026..0.026 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared read=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20260_product_sk_store_sk_snapshot_idx2 on fact_inventory_snapshot_202603 fact_inventory_snapshot_75  (cost=0.28..8.30 rows=1 width=16) (actual time=0.037..0.037 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared read=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20260_product_sk_store_sk_snapshot_idx3 on fact_inventory_snapshot_202604 fact_inventory_snapshot_76  (cost=0.28..8.30 rows=1 width=16) (actual time=0.023..0.023 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared read=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20260_product_sk_store_sk_snapshot_idx4 on fact_inventory_snapshot_202605 fact_inventory_snapshot_77  (cost=0.28..8.30 rows=1 width=16) (actual time=0.047..0.047 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared read=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20260_product_sk_store_sk_snapshot_idx5 on fact_inventory_snapshot_202606 fact_inventory_snapshot_78  (cost=0.28..8.30 rows=1 width=16) (actual time=0.025..0.025 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared read=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20260_product_sk_store_sk_snapshot_idx6 on fact_inventory_snapshot_202607 fact_inventory_snapshot_79  (cost=0.28..8.30 rows=1 width=16) (actual time=0.024..0.024 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared read=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20260_product_sk_store_sk_snapshot_idx7 on fact_inventory_snapshot_202608 fact_inventory_snapshot_80  (cost=0.28..8.30 rows=1 width=16) (actual time=0.028..0.028 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared read=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20260_product_sk_store_sk_snapshot_idx8 on fact_inventory_snapshot_202609 fact_inventory_snapshot_81  (cost=0.28..8.30 rows=1 width=16) (actual time=0.048..0.048 rows=1 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared read=3
+         ->  Index Scan Backward using fact_inventory_snapshot_20261_product_sk_store_sk_snapshot__idx on fact_inventory_snapshot_202610 fact_inventory_snapshot_82  (cost=0.28..8.30 rows=1 width=16) (actual time=0.025..0.025 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared read=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20261_product_sk_store_sk_snapshot_idx1 on fact_inventory_snapshot_202611 fact_inventory_snapshot_83  (cost=0.28..8.30 rows=1 width=16) (actual time=0.024..0.024 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared read=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20261_product_sk_store_sk_snapshot_idx2 on fact_inventory_snapshot_202612 fact_inventory_snapshot_84  (cost=0.28..8.30 rows=1 width=16) (actual time=0.023..0.023 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared read=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20270_product_sk_store_sk_snapshot__idx on fact_inventory_snapshot_202701 fact_inventory_snapshot_85  (cost=0.12..8.14 rows=1 width=28) (actual time=0.013..0.013 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20270_product_sk_store_sk_snapshot_idx1 on fact_inventory_snapshot_202702 fact_inventory_snapshot_86  (cost=0.12..8.14 rows=1 width=28) (actual time=0.014..0.014 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20270_product_sk_store_sk_snapshot_idx2 on fact_inventory_snapshot_202703 fact_inventory_snapshot_87  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20270_product_sk_store_sk_snapshot_idx3 on fact_inventory_snapshot_202704 fact_inventory_snapshot_88  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20270_product_sk_store_sk_snapshot_idx4 on fact_inventory_snapshot_202705 fact_inventory_snapshot_89  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20270_product_sk_store_sk_snapshot_idx5 on fact_inventory_snapshot_202706 fact_inventory_snapshot_90  (cost=0.12..8.14 rows=1 width=28) (actual time=0.018..0.018 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20270_product_sk_store_sk_snapshot_idx6 on fact_inventory_snapshot_202707 fact_inventory_snapshot_91  (cost=0.12..8.14 rows=1 width=28) (actual time=0.013..0.013 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20270_product_sk_store_sk_snapshot_idx7 on fact_inventory_snapshot_202708 fact_inventory_snapshot_92  (cost=0.12..8.14 rows=1 width=28) (actual time=0.009..0.009 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20270_product_sk_store_sk_snapshot_idx8 on fact_inventory_snapshot_202709 fact_inventory_snapshot_93  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20271_product_sk_store_sk_snapshot__idx on fact_inventory_snapshot_202710 fact_inventory_snapshot_94  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20271_product_sk_store_sk_snapshot_idx1 on fact_inventory_snapshot_202711 fact_inventory_snapshot_95  (cost=0.12..8.14 rows=1 width=28) (actual time=0.012..0.012 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20271_product_sk_store_sk_snapshot_idx2 on fact_inventory_snapshot_202712 fact_inventory_snapshot_96  (cost=0.12..8.14 rows=1 width=28) (actual time=0.012..0.012 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20280_product_sk_store_sk_snapshot__idx on fact_inventory_snapshot_202801 fact_inventory_snapshot_97  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20280_product_sk_store_sk_snapshot_idx1 on fact_inventory_snapshot_202802 fact_inventory_snapshot_98  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20280_product_sk_store_sk_snapshot_idx2 on fact_inventory_snapshot_202803 fact_inventory_snapshot_99  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20280_product_sk_store_sk_snapshot_idx3 on fact_inventory_snapshot_202804 fact_inventory_snapshot_100  (cost=0.12..8.14 rows=1 width=28) (actual time=0.012..0.012 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20280_product_sk_store_sk_snapshot_idx4 on fact_inventory_snapshot_202805 fact_inventory_snapshot_101  (cost=0.12..8.14 rows=1 width=28) (actual time=0.013..0.013 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20280_product_sk_store_sk_snapshot_idx5 on fact_inventory_snapshot_202806 fact_inventory_snapshot_102  (cost=0.12..8.14 rows=1 width=28) (actual time=0.009..0.009 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20280_product_sk_store_sk_snapshot_idx6 on fact_inventory_snapshot_202807 fact_inventory_snapshot_103  (cost=0.12..8.14 rows=1 width=28) (actual time=0.009..0.009 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20280_product_sk_store_sk_snapshot_idx7 on fact_inventory_snapshot_202808 fact_inventory_snapshot_104  (cost=0.12..8.14 rows=1 width=28) (actual time=0.016..0.016 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20280_product_sk_store_sk_snapshot_idx8 on fact_inventory_snapshot_202809 fact_inventory_snapshot_105  (cost=0.12..8.14 rows=1 width=28) (actual time=0.012..0.012 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20281_product_sk_store_sk_snapshot__idx on fact_inventory_snapshot_202810 fact_inventory_snapshot_106  (cost=0.12..8.14 rows=1 width=28) (actual time=0.013..0.013 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20281_product_sk_store_sk_snapshot_idx1 on fact_inventory_snapshot_202811 fact_inventory_snapshot_107  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20281_product_sk_store_sk_snapshot_idx2 on fact_inventory_snapshot_202812 fact_inventory_snapshot_108  (cost=0.12..8.14 rows=1 width=28) (actual time=0.009..0.009 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20290_product_sk_store_sk_snapshot__idx on fact_inventory_snapshot_202901 fact_inventory_snapshot_109  (cost=0.12..8.14 rows=1 width=28) (actual time=0.009..0.009 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20290_product_sk_store_sk_snapshot_idx1 on fact_inventory_snapshot_202902 fact_inventory_snapshot_110  (cost=0.12..8.14 rows=1 width=28) (actual time=0.012..0.012 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20290_product_sk_store_sk_snapshot_idx2 on fact_inventory_snapshot_202903 fact_inventory_snapshot_111  (cost=0.12..8.14 rows=1 width=28) (actual time=0.013..0.013 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20290_product_sk_store_sk_snapshot_idx3 on fact_inventory_snapshot_202904 fact_inventory_snapshot_112  (cost=0.12..8.14 rows=1 width=28) (actual time=0.046..0.046 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20290_product_sk_store_sk_snapshot_idx4 on fact_inventory_snapshot_202905 fact_inventory_snapshot_113  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20290_product_sk_store_sk_snapshot_idx5 on fact_inventory_snapshot_202906 fact_inventory_snapshot_114  (cost=0.12..8.14 rows=1 width=28) (actual time=0.009..0.009 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20290_product_sk_store_sk_snapshot_idx6 on fact_inventory_snapshot_202907 fact_inventory_snapshot_115  (cost=0.12..8.14 rows=1 width=28) (actual time=0.013..0.013 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20290_product_sk_store_sk_snapshot_idx7 on fact_inventory_snapshot_202908 fact_inventory_snapshot_116  (cost=0.12..8.14 rows=1 width=28) (actual time=0.013..0.013 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20290_product_sk_store_sk_snapshot_idx8 on fact_inventory_snapshot_202909 fact_inventory_snapshot_117  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20291_product_sk_store_sk_snapshot__idx on fact_inventory_snapshot_202910 fact_inventory_snapshot_118  (cost=0.12..8.14 rows=1 width=28) (actual time=0.015..0.015 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20291_product_sk_store_sk_snapshot_idx1 on fact_inventory_snapshot_202911 fact_inventory_snapshot_119  (cost=0.12..8.14 rows=1 width=28) (actual time=0.010..0.010 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_20291_product_sk_store_sk_snapshot_idx2 on fact_inventory_snapshot_202912 fact_inventory_snapshot_120  (cost=0.12..8.14 rows=1 width=28) (actual time=0.012..0.012 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+         ->  Index Scan Backward using fact_inventory_snapshot_defau_product_sk_store_sk_snapshot__idx on fact_inventory_snapshot_default fact_inventory_snapshot_121  (cost=0.12..8.14 rows=1 width=28) (actual time=0.013..0.013 rows=0 loops=1)
+               Index Cond: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=8881 read=242 written=1
+ Planning Time: 36.966 ms
+ Execution Time: 3.819 ms
+(372 rows)
+
+=== Q7 mart_sales_daily: store + one month dashboard range
+                                                        QUERY PLAN                                                         
+---------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=505.86..505.93 rows=30 width=133) (actual time=3.989..3.993 rows=30 loops=1)
+   Sort Key: order_date
+   Sort Method: quicksort  Memory: 29kB
+   Buffers: shared read=280
+   ->  Seq Scan on mart_sales_daily  (cost=0.00..505.12 rows=30 width=133) (actual time=3.865..3.978 rows=30 loops=1)
+         Filter: ((order_date >= '2026-11-01'::date) AND (order_date < '2026-12-01'::date) AND (store_id = 'ST001'::text))
+         Rows Removed by Filter: 12834
+         Buffers: shared read=280
+ Planning:
+   Buffers: shared hit=48 read=5
+ Planning Time: 0.404 ms
+ Execution Time: 4.017 ms
+(12 rows)
+
+=== Q8 mart_sales_monthly: store + year dashboard filter
+                                                        QUERY PLAN                                                        
+--------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=23.78..23.81 rows=12 width=150) (actual time=0.358..0.361 rows=12 loops=1)
+   Sort Key: month_sort
+   Sort Method: quicksort  Memory: 27kB
+   Buffers: shared hit=3 read=16
+   ->  Seq Scan on mart_sales_monthly  (cost=0.00..23.56 rows=12 width=150) (actual time=0.134..0.345 rows=12 loops=1)
+         Filter: ((month_yyyymm >= '2026-01'::text) AND (month_yyyymm <= '2026-12'::text) AND (store_id = 'ST001'::text))
+         Rows Removed by Filter: 420
+         Buffers: shared read=16
+ Planning:
+   Buffers: shared hit=61 read=2
+ Planning Time: 0.273 ms
+ Execution Time: 0.379 ms
+(12 rows)
+
+=== Q9 mart_product_margin: product dashboard filter
+                                                        QUERY PLAN                                                         
+---------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=1008.22..1008.25 rows=12 width=116) (actual time=13.344..13.348 rows=12 loops=1)
+   Sort Key: month_yyyymm
+   Sort Method: quicksort  Memory: 26kB
+   Buffers: shared hit=3 read=576
+   ->  Seq Scan on mart_product_margin  (cost=0.00..1008.00 rows=12 width=116) (actual time=8.412..13.300 rows=12 loops=1)
+         Filter: ((month_yyyymm >= '2026-01'::text) AND (product_id = 'PROD0470'::text))
+         Rows Removed by Filter: 28788
+         Buffers: shared read=576
+ Planning:
+   Buffers: shared hit=68 read=3
+ Planning Time: 0.740 ms
+ Execution Time: 13.377 ms
+(12 rows)
+

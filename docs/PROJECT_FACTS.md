@@ -15,6 +15,7 @@ the dbt output are reproducible.
 | Local warehouse / CI integration | 3,000 | 12 | 2026-01-01 | 2026-12-07 | 42 | 1,560 | 1,867 | 5,945 | 1,143 | 21,600 |
 | CI Python artifact | 2,000 | 12 | generated at run time | generated at run time | 42 | not measured | not measured | not measured | not measured | not measured |
 | Docker Compose smoke defaults | 25,000 | 36 | generated at run time | generated at run time | 42 | 13,032 | 15,597 | 5,952 | 1,166 | 21,600 |
+| Performance run (Phase 7) | 1,000,000 | 36 | 2024-01-01 | 2026-12-07 | 42 | 518,274 | 621,042 | 5,952 | 1,166 | 21,600 |
 
 The 3,000-line dataset is generated with:
 
@@ -25,6 +26,12 @@ python -m generator --order-lines 3000 --months 12 --end-date 2026-12-07 --out-d
 The CI integration job uses the same command with `--end-date 2026-12-07`.
 `DH_END_DATE` is optional in Compose and the Makefile; leaving it empty keeps the
 default of `date.today()`.
+
+The performance dataset is generated separately:
+
+```powershell
+python -m generator --order-lines 1000000 --months 36 --end-date 2026-12-07 --out-dir data/perf
+```
 
 ## Docker Compose smoke
 
@@ -37,8 +44,8 @@ The pipeline exit code was `0`.
 - Metabase: `database=2 collection=5 cards=17 dashboards=5`.
 - DQ: `13 pass, 1 warn, 0 fail`; the expected warning was
   `fact_sales_missing_dimensions flagged=276 total=25000` (1.104%).
-- `core.fact_sales`: 25,000 rows, revenue `1,597,372,536.97`, revenue ARS
-  `1,780,938,459.08`, revenue USD `2,661,747.55`.
+- `core.fact_sales`: 25,000 rows, revenue ARS `1,780,938,459.08`, revenue
+  USD `2,661,747.55`.
 - `core.fact_payments`: 15,597 rows; `marts.mart_sales_daily`: 8,194 rows.
 
 ## Environment used
@@ -68,6 +75,49 @@ python -m dbt.cli.main build --project-dir dbt --profiles-dir dbt
 
 Result: `PASS=167 WARN=0 ERROR=0 SKIP=0 TOTAL=167`.
 
+## Phase 7 performance run
+
+Dataset: 1,000,000 order lines / 36 months / seed 42 / end date 2026-12-07,
+loaded into `dataharbor_perf` on `localhost:55432`.
+
+Load and build:
+
+```powershell
+python -m generator.load_erp --erp-dir data/perf/erp --database-url postgresql://postgres:postgres@localhost:55432/dataharbor_perf
+python -m ingestion --all --incoming-dir data/perf/incoming
+python -m dbt.cli.main deps --profiles-dir dbt
+python -m dbt.cli.main run-operation create_fact_tables --profiles-dir dbt
+python -m dbt.cli.main build --profiles-dir dbt
+```
+
+Ingestion: `ok: true`; 40 file batches; `rows_read=1,655,937`;
+`rows_written=1,628,160`; `duplicates_skipped=27,777`; ERP stores 12 and
+inventory 21,600; API 1,166 rows read/written.
+
+dbt build: `PASS=167 WARN=0 ERROR=0 SKIP=0 TOTAL=167`.
+
+Warehouse counts: `core.fact_sales=1,000,000`;
+`core.fact_payments=621,042`; `core.fact_inventory_snapshot=21,600`;
+`marts.mart_sales_daily=12,864`; `marts.mart_sales_monthly=432`;
+`marts.mart_product_margin=28,800`.
+
+`EXPLAIN (ANALYZE, BUFFERS)` timings (milliseconds, one warm-cache run):
+
+| Query | Before | After fact indexes | After mart indexes |
+|-------|-------:|-------------------:|-------------------:|
+| Q1 full-year sales aggregate | 178.686 | 173.469 | 169.574 |
+| Q2 selective `product_sk` | 145.968 | 4.879 | 5.477 |
+| Q3 `order_id` lookup | 137.258 | 2.543 | 3.877 |
+| Q4 store + month | 10.197 | 5.310 | 6.526 |
+| Q5 payments by `order_id` | 81.389 | 2.609 | 1.996 |
+| Q6 inventory product + store | 4.038 | 3.819 | 5.430 |
+| Q7 daily dashboard range | 2.305 | 4.017 | 0.256 |
+| Q8 monthly dashboard filter | 0.569 | 0.379 | 0.097 |
+| Q9 product margin filter | 11.381 | 13.377 | 0.065 |
+
+Raw plans and reproduction commands are in `docs/perf/README.md`. The final
+index set is recorded in ADR 0010.
+
 ## Python and integration tests
 
 Dataset: 3,000 order lines / 12 months / seed 42 / end date 2026-12-07.
@@ -76,13 +126,13 @@ Dataset: 3,000 order lines / 12 months / seed 42 / end date 2026-12-07.
 python -m pytest -o addopts="" -q
 ```
 
-Result: `59 passed, 17 skipped`.
+Result: `60 passed, 17 skipped`.
 
 ```powershell
 python -m pytest -m integration -o addopts="" -q
 ```
 
-Result: `18 passed, 58 deselected`.
+Result: `18 passed, 59 deselected`.
 
 The independent mart suite runs against the generated source files, not the
 warehouse:
@@ -144,14 +194,16 @@ Schedules: `daily_pipeline_schedule`. Sensors: `incoming_file_sensor`,
 Dataset: 3,000 order lines / 12 months / seed 42 / end date 2026-12-07.
 
 ```powershell
-docker exec dh-test-pg psql -U postgres -d dataharbor -P pager=off -c "select count(*) as rows, round(sum(net_amount), 2) as revenue, round(sum(amount_ars), 2) as revenue_ars, count(*) filter (where is_price_outlier) as price_outliers, count(*) filter (where is_negative_quantity) as negative_quantity, count(*) filter (where is_missing_customer) as missing_customer from core.fact_sales;"
+docker exec dh-test-pg psql -U postgres -d dataharbor -P pager=off -c "select count(*) as rows, round(sum(amount_ars), 2) as revenue_ars, round(sum(amount_usd), 2) as revenue_usd, round(sum(cost_amount), 2) as cost_ars, round(sum(margin_amount), 2) as margin_ars, count(*) filter (where is_price_outlier) as price_outliers, count(*) filter (where is_negative_quantity) as negative_quantity, count(*) filter (where is_missing_customer) as missing_customer from core.fact_sales;"
 ```
 
 | Metric | Value |
 |--------|------:|
 | `core.fact_sales` rows | 3,000 |
-| Revenue | 166,065,134.97 |
 | Revenue ARS | 175,521,074.93 |
+| Revenue USD | 216,990.03 |
+| Cost ARS | 104,886,048.23 |
+| Margin ARS | 70,635,026.70 |
 | Price outliers | 25 |
 | Negative-quantity lines | 19 |
 | Missing-customer lines | 36 |

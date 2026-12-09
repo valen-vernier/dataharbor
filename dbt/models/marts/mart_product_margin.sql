@@ -1,4 +1,11 @@
-{{ config(materialized='table', tags=['marts']) }}
+{{ config(
+    materialized='table',
+    tags=['marts'],
+    post_hook=[
+        "drop index if exists {{ this.schema }}.mart_product_margin_product_month_idx",
+        "create index mart_product_margin_product_month_idx on {{ this }} (product_id, month_yyyymm)"
+    ]
+) }}
 
 with product_sales as (
 

@@ -1,0 +1,1420 @@
+﻿=== Q1 fact_sales: one year, partition pruning + aggregate
+                                                                                 QUERY PLAN                                                                                 
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate  (cost=14042.82..14096.49 rows=200 width=40) (actual time=169.468..178.328 rows=12 loops=1)
+   Group Key: (date_trunc('month'::text, (fact_sales.order_date)::timestamp with time zone))
+   Buffers: shared hit=185 read=7552 written=4510
+   ->  Gather Merge  (cost=14042.82..14089.49 rows=400 width=40) (actual time=169.447..178.292 rows=15 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=185 read=7552 written=4510
+         ->  Sort  (cost=13042.80..13043.30 rows=200 width=40) (actual time=161.571..161.583 rows=5 loops=3)
+               Sort Key: (date_trunc('month'::text, (fact_sales.order_date)::timestamp with time zone))
+               Sort Method: quicksort  Memory: 25kB
+               Buffers: shared hit=185 read=7552 written=4510
+               Worker 0:  Sort Method: quicksort  Memory: 25kB
+               Worker 1:  Sort Method: quicksort  Memory: 25kB
+               ->  Partial HashAggregate  (cost=13031.66..13035.16 rows=200 width=40) (actual time=161.461..161.488 rows=5 loops=3)
+                     Group Key: (date_trunc('month'::text, (fact_sales.order_date)::timestamp with time zone))
+                     Batches: 1  Memory Usage: 40kB
+                     Buffers: shared hit=169 read=7552 written=4510
+                     Worker 0:  Batches: 1  Memory Usage: 40kB
+                     Worker 1:  Batches: 1  Memory Usage: 40kB
+                     ->  Parallel Append  (cost=0.00..12337.21 rows=138889 width=15) (actual time=0.055..125.400 rows=111117 loops=3)
+                           Buffers: shared hit=169 read=7552 written=4510
+                           ->  Parallel Seq Scan on fact_sales_202612 fact_sales_12  (cost=0.00..971.12 rows=16356 width=15) (actual time=0.070..26.406 rows=27805 loops=1)
+                                 Filter: ((order_date >= '2026-01-01'::date) AND (order_date < '2027-01-01'::date))
+                                 Buffers: shared read=644
+                           ->  Parallel Seq Scan on fact_sales_202603 fact_sales_3  (cost=0.00..970.79 rows=16339 width=15) (actual time=0.053..27.873 rows=27777 loops=1)
+                                 Filter: ((order_date >= '2026-01-01'::date) AND (order_date < '2027-01-01'::date))
+                                 Buffers: shared read=644
+                           ->  Parallel Seq Scan on fact_sales_202609 fact_sales_9  (cost=0.00..970.79 rows=16339 width=15) (actual time=0.048..25.971 rows=27777 loops=1)
+                                 Filter: ((order_date >= '2026-01-01'::date) AND (order_date < '2027-01-01'::date))
+                                 Buffers: shared read=644 written=304
+                           ->  Parallel Seq Scan on fact_sales_202610 fact_sales_10  (cost=0.00..970.79 rows=16339 width=15) (actual time=0.042..27.607 rows=27777 loops=1)
+                                 Filter: ((order_date >= '2026-01-01'::date) AND (order_date < '2027-01-01'::date))
+                                 Buffers: shared read=644 written=361
+                           ->  Parallel Seq Scan on fact_sales_202611 fact_sales_11  (cost=0.00..970.79 rows=16339 width=15) (actual time=0.025..26.839 rows=27777 loops=1)
+                                 Filter: ((order_date >= '2026-01-01'::date) AND (order_date < '2027-01-01'::date))
+                                 Buffers: shared read=644 written=610
+                           ->  Parallel Seq Scan on fact_sales_202601 fact_sales_1  (cost=0.00..969.79 rows=16339 width=15) (actual time=0.037..27.782 rows=27777 loops=1)
+                                 Filter: ((order_date >= '2026-01-01'::date) AND (order_date < '2027-01-01'::date))
+                                 Buffers: shared read=643 written=643
+                           ->  Parallel Seq Scan on fact_sales_202602 fact_sales_2  (cost=0.00..969.79 rows=16339 width=15) (actual time=0.071..10.528 rows=9259 loops=3)
+                                 Filter: ((order_date >= '2026-01-01'::date) AND (order_date < '2027-01-01'::date))
+                                 Buffers: shared read=643 written=642
+                           ->  Parallel Seq Scan on fact_sales_202604 fact_sales_4  (cost=0.00..969.79 rows=16339 width=15) (actual time=0.043..12.788 rows=13888 loops=2)
+                                 Filter: ((order_date >= '2026-01-01'::date) AND (order_date < '2027-01-01'::date))
+                                 Buffers: shared hit=169 read=474 written=474
+                           ->  Parallel Seq Scan on fact_sales_202605 fact_sales_5  (cost=0.00..969.79 rows=16339 width=15) (actual time=0.013..30.714 rows=27777 loops=1)
+                                 Filter: ((order_date >= '2026-01-01'::date) AND (order_date < '2027-01-01'::date))
+                                 Buffers: shared read=643 written=642
+                           ->  Parallel Seq Scan on fact_sales_202606 fact_sales_6  (cost=0.00..969.79 rows=16339 width=15) (actual time=0.029..28.669 rows=27777 loops=1)
+                                 Filter: ((order_date >= '2026-01-01'::date) AND (order_date < '2027-01-01'::date))
+                                 Buffers: shared read=643 written=612
+                           ->  Parallel Seq Scan on fact_sales_202607 fact_sales_7  (cost=0.00..969.79 rows=16339 width=15) (actual time=0.016..29.075 rows=27777 loops=1)
+                                 Filter: ((order_date >= '2026-01-01'::date) AND (order_date < '2027-01-01'::date))
+                                 Buffers: shared read=643 written=222
+                           ->  Parallel Seq Scan on fact_sales_202608 fact_sales_8  (cost=0.00..969.79 rows=16339 width=15) (actual time=0.038..26.073 rows=27777 loops=1)
+                                 Filter: ((order_date >= '2026-01-01'::date) AND (order_date < '2027-01-01'::date))
+                                 Buffers: shared read=643
+ Planning:
+   Buffers: shared hit=691 read=5
+ Planning Time: 4.342 ms
+ Execution Time: 178.686 ms
+(61 rows)
+
+=== Q2 fact_sales: selective product_sk lookup
+                                                                          QUERY PLAN                                                                           
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=32502.45..32502.46 rows=1 width=40) (actual time=130.354..141.792 rows=1 loops=1)
+   Buffers: shared hit=7721 read=15429 written=5950
+   ->  Gather  (cost=32502.22..32502.43 rows=2 width=40) (actual time=129.618..141.771 rows=3 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=7721 read=15429 written=5950
+         ->  Partial Aggregate  (cost=31502.22..31502.23 rows=1 width=40) (actual time=112.365..112.393 rows=1 loops=3)
+               Buffers: shared hit=7721 read=15429 written=5950
+               ->  Parallel Append  (cost=0.00..31499.46 rows=553 width=8) (actual time=76.808..112.369 rows=13 loops=3)
+                     Buffers: shared hit=7721 read=15429 written=5950
+                     ->  Parallel Seq Scan on fact_sales_202612 fact_sales_84  (cost=0.00..848.45 rows=19 width=7) (actual time=0.367..6.403 rows=32 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 27773
+                           Buffers: shared hit=644
+                     ->  Parallel Seq Scan on fact_sales_202401 fact_sales_49  (cost=0.00..848.24 rows=19 width=7) (actual time=12.555..12.555 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=644 written=644
+                     ->  Parallel Seq Scan on fact_sales_202603 fact_sales_75  (cost=0.00..848.24 rows=19 width=7) (actual time=7.474..7.474 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared hit=644
+                     ->  Parallel Seq Scan on fact_sales_202609 fact_sales_81  (cost=0.00..848.24 rows=19 width=7) (actual time=5.922..5.923 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared hit=644
+                     ->  Parallel Seq Scan on fact_sales_202610 fact_sales_82  (cost=0.00..848.24 rows=19 width=7) (actual time=5.997..5.997 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared hit=644
+                     ->  Parallel Seq Scan on fact_sales_202611 fact_sales_83  (cost=0.00..848.24 rows=19 width=7) (actual time=0.109..5.663 rows=8 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 27769
+                           Buffers: shared hit=644
+                     ->  Parallel Seq Scan on fact_sales_202402 fact_sales_50  (cost=0.00..847.24 rows=19 width=7) (actual time=12.207..12.208 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643 written=643
+                     ->  Parallel Seq Scan on fact_sales_202403 fact_sales_51  (cost=0.00..847.24 rows=19 width=7) (actual time=12.517..12.517 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643 written=642
+                     ->  Parallel Seq Scan on fact_sales_202404 fact_sales_52  (cost=0.00..847.24 rows=19 width=7) (actual time=10.453..10.453 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643 written=641
+                     ->  Parallel Seq Scan on fact_sales_202405 fact_sales_53  (cost=0.00..847.24 rows=19 width=7) (actual time=13.902..13.903 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643 written=448
+                     ->  Parallel Seq Scan on fact_sales_202406 fact_sales_54  (cost=0.00..847.24 rows=19 width=7) (actual time=13.037..13.038 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643 written=139
+                     ->  Parallel Seq Scan on fact_sales_202407 fact_sales_55  (cost=0.00..847.24 rows=19 width=7) (actual time=11.176..11.176 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643 written=43
+                     ->  Parallel Seq Scan on fact_sales_202408 fact_sales_56  (cost=0.00..847.24 rows=19 width=7) (actual time=15.898..15.898 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643 written=37
+                     ->  Parallel Seq Scan on fact_sales_202409 fact_sales_57  (cost=0.00..847.24 rows=19 width=7) (actual time=16.381..16.382 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643
+                     ->  Parallel Seq Scan on fact_sales_202410 fact_sales_58  (cost=0.00..847.24 rows=19 width=7) (actual time=8.760..8.761 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643
+                     ->  Parallel Seq Scan on fact_sales_202411 fact_sales_59  (cost=0.00..847.24 rows=19 width=7) (actual time=13.548..13.548 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643
+                     ->  Parallel Seq Scan on fact_sales_202412 fact_sales_60  (cost=0.00..847.24 rows=19 width=7) (actual time=10.849..10.849 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643
+                     ->  Parallel Seq Scan on fact_sales_202501 fact_sales_61  (cost=0.00..847.24 rows=19 width=7) (actual time=8.313..8.314 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643
+                     ->  Parallel Seq Scan on fact_sales_202503 fact_sales_63  (cost=0.00..847.24 rows=19 width=7) (actual time=8.678..8.678 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643
+                     ->  Parallel Seq Scan on fact_sales_202504 fact_sales_64  (cost=0.00..847.24 rows=19 width=7) (actual time=2.923..2.923 rows=0 loops=3)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 9259
+                           Buffers: shared read=643 written=64
+                     ->  Parallel Seq Scan on fact_sales_202505 fact_sales_65  (cost=0.00..847.24 rows=19 width=7) (actual time=3.668..3.668 rows=0 loops=2)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 13888
+                           Buffers: shared read=643 written=64
+                     ->  Parallel Seq Scan on fact_sales_202506 fact_sales_66  (cost=0.00..847.24 rows=19 width=7) (actual time=10.389..10.390 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643
+                     ->  Parallel Seq Scan on fact_sales_202507 fact_sales_67  (cost=0.00..847.24 rows=19 width=7) (actual time=11.348..11.348 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643
+                     ->  Parallel Seq Scan on fact_sales_202509 fact_sales_69  (cost=0.00..847.24 rows=19 width=7) (actual time=10.226..10.226 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643
+                     ->  Parallel Seq Scan on fact_sales_202512 fact_sales_72  (cost=0.00..847.24 rows=19 width=7) (actual time=13.074..13.074 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643 written=19
+                     ->  Parallel Seq Scan on fact_sales_202601 fact_sales_73  (cost=0.00..847.24 rows=19 width=7) (actual time=3.169..3.169 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared hit=643
+                     ->  Parallel Seq Scan on fact_sales_202602 fact_sales_74  (cost=0.00..847.24 rows=19 width=7) (actual time=3.347..3.347 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared hit=643
+                     ->  Parallel Seq Scan on fact_sales_202604 fact_sales_76  (cost=0.00..847.24 rows=19 width=7) (actual time=6.443..6.444 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared hit=643
+                     ->  Parallel Seq Scan on fact_sales_202605 fact_sales_77  (cost=0.00..847.24 rows=19 width=7) (actual time=5.359..5.359 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared hit=643
+                     ->  Parallel Seq Scan on fact_sales_202606 fact_sales_78  (cost=0.00..847.24 rows=19 width=7) (actual time=3.478..3.478 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared hit=643
+                     ->  Parallel Seq Scan on fact_sales_202607 fact_sales_79  (cost=0.00..847.24 rows=19 width=7) (actual time=5.512..5.512 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared hit=643
+                     ->  Parallel Seq Scan on fact_sales_202608 fact_sales_80  (cost=0.00..847.24 rows=19 width=7) (actual time=7.038..7.038 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared hit=643
+                     ->  Parallel Seq Scan on fact_sales_202502 fact_sales_62  (cost=0.00..846.24 rows=19 width=7) (actual time=10.176..10.176 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=642 written=640
+                     ->  Parallel Seq Scan on fact_sales_202508 fact_sales_68  (cost=0.00..846.24 rows=19 width=7) (actual time=11.337..11.337 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=642 written=642
+                     ->  Parallel Seq Scan on fact_sales_202510 fact_sales_70  (cost=0.00..846.24 rows=19 width=7) (actual time=9.737..9.737 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=642 written=642
+                     ->  Parallel Seq Scan on fact_sales_202511 fact_sales_71  (cost=0.00..846.24 rows=19 width=7) (actual time=10.373..10.373 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=642 written=642
+                     ->  Parallel Seq Scan on fact_sales_202001 fact_sales_1  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202002 fact_sales_2  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202003 fact_sales_3  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202004 fact_sales_4  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202005 fact_sales_5  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202006 fact_sales_6  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202007 fact_sales_7  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202008 fact_sales_8  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202009 fact_sales_9  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202010 fact_sales_10  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202011 fact_sales_11  (cost=0.00..11.69 rows=1 width=20) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202012 fact_sales_12  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.001 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202101 fact_sales_13  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202102 fact_sales_14  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202103 fact_sales_15  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202104 fact_sales_16  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202105 fact_sales_17  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202106 fact_sales_18  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202107 fact_sales_19  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202108 fact_sales_20  (cost=0.00..11.69 rows=1 width=20) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202109 fact_sales_21  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202110 fact_sales_22  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202111 fact_sales_23  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202112 fact_sales_24  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202201 fact_sales_25  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202202 fact_sales_26  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202203 fact_sales_27  (cost=0.00..11.69 rows=1 width=20) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202204 fact_sales_28  (cost=0.00..11.69 rows=1 width=20) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202205 fact_sales_29  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.001 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202206 fact_sales_30  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202207 fact_sales_31  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202208 fact_sales_32  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202209 fact_sales_33  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202210 fact_sales_34  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202211 fact_sales_35  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202212 fact_sales_36  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.001 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202301 fact_sales_37  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.001 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202302 fact_sales_38  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202303 fact_sales_39  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202304 fact_sales_40  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202305 fact_sales_41  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202306 fact_sales_42  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202307 fact_sales_43  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.001 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202308 fact_sales_44  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202309 fact_sales_45  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202310 fact_sales_46  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202311 fact_sales_47  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202312 fact_sales_48  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202701 fact_sales_85  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202702 fact_sales_86  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202703 fact_sales_87  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202704 fact_sales_88  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202705 fact_sales_89  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202706 fact_sales_90  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202707 fact_sales_91  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202708 fact_sales_92  (cost=0.00..11.69 rows=1 width=20) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202709 fact_sales_93  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202710 fact_sales_94  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202711 fact_sales_95  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202712 fact_sales_96  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202801 fact_sales_97  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202802 fact_sales_98  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202803 fact_sales_99  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202804 fact_sales_100  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202805 fact_sales_101  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202806 fact_sales_102  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202807 fact_sales_103  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202808 fact_sales_104  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202809 fact_sales_105  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202810 fact_sales_106  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202811 fact_sales_107  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202812 fact_sales_108  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202901 fact_sales_109  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202902 fact_sales_110  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202903 fact_sales_111  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202904 fact_sales_112  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202905 fact_sales_113  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.001 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202906 fact_sales_114  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202907 fact_sales_115  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202908 fact_sales_116  (cost=0.00..11.69 rows=1 width=20) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202909 fact_sales_117  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.001 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202910 fact_sales_118  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202911 fact_sales_119  (cost=0.00..11.69 rows=1 width=20) (actual time=0.000..0.001 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_202912 fact_sales_120  (cost=0.00..11.69 rows=1 width=20) (actual time=0.001..0.002 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+                     ->  Parallel Seq Scan on fact_sales_default fact_sales_121  (cost=0.00..11.69 rows=1 width=20) (actual time=0.002..0.003 rows=0 loops=1)
+                           Filter: (product_sk = '202872479643300484'::bigint)
+ Planning:
+   Buffers: shared hit=5890 read=9 written=9
+ Planning Time: 21.426 ms
+ Execution Time: 145.968 ms
+(328 rows)
+
+=== Q3 fact_sales: order_id lookup
+                                                                          QUERY PLAN                                                                           
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate  (cost=1000.00..32498.15 rows=1 width=63) (actual time=126.902..136.491 rows=1 loops=1)
+   Buffers: shared read=23150 written=210
+   ->  Gather  (cost=1000.00..32498.12 rows=2 width=63) (actual time=126.182..136.468 rows=1 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared read=23150 written=210
+         ->  Partial GroupAggregate  (cost=0.00..31497.92 rows=1 width=63) (actual time=111.194..111.235 rows=0 loops=3)
+               Buffers: shared read=23150 written=210
+               ->  Parallel Append  (cost=0.00..31497.30 rows=122 width=37) (actual time=75.863..111.224 rows=2 loops=3)
+                     Buffers: shared read=23150 written=210
+                     ->  Parallel Seq Scan on fact_sales_202612 fact_sales_84  (cost=0.00..848.45 rows=1 width=20) (actual time=10.570..10.570 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 27805
+                           Buffers: shared read=644
+                     ->  Parallel Seq Scan on fact_sales_202401 fact_sales_49  (cost=0.00..848.24 rows=3 width=20) (actual time=0.108..10.536 rows=5 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 27772
+                           Buffers: shared read=644
+                     ->  Parallel Seq Scan on fact_sales_202603 fact_sales_75  (cost=0.00..848.24 rows=1 width=20) (actual time=11.483..11.483 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=644
+                     ->  Parallel Seq Scan on fact_sales_202609 fact_sales_81  (cost=0.00..848.24 rows=1 width=20) (actual time=10.467..10.467 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=644
+                     ->  Parallel Seq Scan on fact_sales_202610 fact_sales_82  (cost=0.00..848.24 rows=1 width=20) (actual time=12.219..12.219 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=644 written=15
+                     ->  Parallel Seq Scan on fact_sales_202611 fact_sales_83  (cost=0.00..848.24 rows=1 width=20) (actual time=10.721..10.721 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=644 written=11
+                     ->  Parallel Seq Scan on fact_sales_202402 fact_sales_50  (cost=0.00..847.24 rows=1 width=20) (actual time=11.448..11.448 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643
+                     ->  Parallel Seq Scan on fact_sales_202403 fact_sales_51  (cost=0.00..847.24 rows=1 width=20) (actual time=11.723..11.724 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643
+                     ->  Parallel Seq Scan on fact_sales_202404 fact_sales_52  (cost=0.00..847.24 rows=1 width=20) (actual time=9.609..9.610 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643
+                     ->  Parallel Seq Scan on fact_sales_202405 fact_sales_53  (cost=0.00..847.24 rows=1 width=20) (actual time=9.968..9.968 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643
+                     ->  Parallel Seq Scan on fact_sales_202406 fact_sales_54  (cost=0.00..847.24 rows=1 width=20) (actual time=10.086..10.086 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643 written=17
+                     ->  Parallel Seq Scan on fact_sales_202407 fact_sales_55  (cost=0.00..847.24 rows=1 width=20) (actual time=9.827..9.827 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643 written=13
+                     ->  Parallel Seq Scan on fact_sales_202408 fact_sales_56  (cost=0.00..847.24 rows=1 width=20) (actual time=11.892..11.892 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643 written=8
+                     ->  Parallel Seq Scan on fact_sales_202409 fact_sales_57  (cost=0.00..847.24 rows=1 width=20) (actual time=11.061..11.061 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643 written=8
+                     ->  Parallel Seq Scan on fact_sales_202410 fact_sales_58  (cost=0.00..847.24 rows=1 width=20) (actual time=11.420..11.421 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643
+                     ->  Parallel Seq Scan on fact_sales_202411 fact_sales_59  (cost=0.00..847.24 rows=1 width=20) (actual time=9.058..9.058 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643
+                     ->  Parallel Seq Scan on fact_sales_202412 fact_sales_60  (cost=0.00..847.24 rows=1 width=20) (actual time=10.175..10.176 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643
+                     ->  Parallel Seq Scan on fact_sales_202501 fact_sales_61  (cost=0.00..847.24 rows=1 width=20) (actual time=9.527..9.527 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643
+                     ->  Parallel Seq Scan on fact_sales_202503 fact_sales_63  (cost=0.00..847.24 rows=1 width=20) (actual time=9.521..9.521 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643 written=9
+                     ->  Parallel Seq Scan on fact_sales_202504 fact_sales_64  (cost=0.00..847.24 rows=1 width=20) (actual time=3.371..3.372 rows=0 loops=3)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 9259
+                           Buffers: shared read=643 written=37
+                     ->  Parallel Seq Scan on fact_sales_202505 fact_sales_65  (cost=0.00..847.24 rows=1 width=20) (actual time=4.718..4.718 rows=0 loops=2)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 13888
+                           Buffers: shared read=643 written=46
+                     ->  Parallel Seq Scan on fact_sales_202506 fact_sales_66  (cost=0.00..847.24 rows=1 width=20) (actual time=5.772..5.772 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643
+                     ->  Parallel Seq Scan on fact_sales_202507 fact_sales_67  (cost=0.00..847.24 rows=1 width=20) (actual time=6.168..6.168 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643
+                     ->  Parallel Seq Scan on fact_sales_202509 fact_sales_69  (cost=0.00..847.24 rows=1 width=20) (actual time=6.180..6.180 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643
+                     ->  Parallel Seq Scan on fact_sales_202512 fact_sales_72  (cost=0.00..847.24 rows=1 width=20) (actual time=6.555..6.555 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643
+                     ->  Parallel Seq Scan on fact_sales_202601 fact_sales_73  (cost=0.00..847.24 rows=1 width=20) (actual time=7.522..7.523 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643 written=10
+                     ->  Parallel Seq Scan on fact_sales_202602 fact_sales_74  (cost=0.00..847.24 rows=1 width=20) (actual time=8.949..8.949 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643 written=21
+                     ->  Parallel Seq Scan on fact_sales_202604 fact_sales_76  (cost=0.00..847.24 rows=1 width=20) (actual time=9.310..9.310 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643
+                     ->  Parallel Seq Scan on fact_sales_202605 fact_sales_77  (cost=0.00..847.24 rows=1 width=20) (actual time=5.275..5.275 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643
+                     ->  Parallel Seq Scan on fact_sales_202606 fact_sales_78  (cost=0.00..847.24 rows=1 width=20) (actual time=7.389..7.389 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643
+                     ->  Parallel Seq Scan on fact_sales_202607 fact_sales_79  (cost=0.00..847.24 rows=1 width=20) (actual time=9.428..9.428 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643 written=15
+                     ->  Parallel Seq Scan on fact_sales_202608 fact_sales_80  (cost=0.00..847.24 rows=1 width=20) (actual time=9.794..9.794 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=643
+                     ->  Parallel Seq Scan on fact_sales_202502 fact_sales_62  (cost=0.00..846.24 rows=1 width=20) (actual time=5.232..5.233 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=642
+                     ->  Parallel Seq Scan on fact_sales_202508 fact_sales_68  (cost=0.00..846.24 rows=1 width=20) (actual time=7.541..7.541 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=642
+                     ->  Parallel Seq Scan on fact_sales_202510 fact_sales_70  (cost=0.00..846.24 rows=1 width=20) (actual time=8.958..8.958 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=642
+                     ->  Parallel Seq Scan on fact_sales_202511 fact_sales_71  (cost=0.00..846.24 rows=1 width=20) (actual time=8.426..8.427 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 27777
+                           Buffers: shared read=642
+                     ->  Parallel Seq Scan on fact_sales_202001 fact_sales_1  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202002 fact_sales_2  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202003 fact_sales_3  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202004 fact_sales_4  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202005 fact_sales_5  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202006 fact_sales_6  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202007 fact_sales_7  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202008 fact_sales_8  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202009 fact_sales_9  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202010 fact_sales_10  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202011 fact_sales_11  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202012 fact_sales_12  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202101 fact_sales_13  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202102 fact_sales_14  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202103 fact_sales_15  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202104 fact_sales_16  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202105 fact_sales_17  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202106 fact_sales_18  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202107 fact_sales_19  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202108 fact_sales_20  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202109 fact_sales_21  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202110 fact_sales_22  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202111 fact_sales_23  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202112 fact_sales_24  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202201 fact_sales_25  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202202 fact_sales_26  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202203 fact_sales_27  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202204 fact_sales_28  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202205 fact_sales_29  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202206 fact_sales_30  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202207 fact_sales_31  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202208 fact_sales_32  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202209 fact_sales_33  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202210 fact_sales_34  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202211 fact_sales_35  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202212 fact_sales_36  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202301 fact_sales_37  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202302 fact_sales_38  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202303 fact_sales_39  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202304 fact_sales_40  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202305 fact_sales_41  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202306 fact_sales_42  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202307 fact_sales_43  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202308 fact_sales_44  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202309 fact_sales_45  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202310 fact_sales_46  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202311 fact_sales_47  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202312 fact_sales_48  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202701 fact_sales_85  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202702 fact_sales_86  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202703 fact_sales_87  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202704 fact_sales_88  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.002 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202705 fact_sales_89  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202706 fact_sales_90  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202707 fact_sales_91  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202708 fact_sales_92  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202709 fact_sales_93  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202710 fact_sales_94  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202711 fact_sales_95  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202712 fact_sales_96  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202801 fact_sales_97  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202802 fact_sales_98  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202803 fact_sales_99  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202804 fact_sales_100  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202805 fact_sales_101  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202806 fact_sales_102  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202807 fact_sales_103  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202808 fact_sales_104  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202809 fact_sales_105  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202810 fact_sales_106  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202811 fact_sales_107  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202812 fact_sales_108  (cost=0.00..11.69 rows=1 width=52) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202901 fact_sales_109  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202902 fact_sales_110  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202903 fact_sales_111  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202904 fact_sales_112  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202905 fact_sales_113  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202906 fact_sales_114  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202907 fact_sales_115  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202908 fact_sales_116  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202909 fact_sales_117  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202910 fact_sales_118  (cost=0.00..11.69 rows=1 width=52) (actual time=0.002..0.002 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202911 fact_sales_119  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_202912 fact_sales_120  (cost=0.00..11.69 rows=1 width=52) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_sales_default fact_sales_121  (cost=0.00..11.69 rows=1 width=52) (actual time=0.005..0.006 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+ Planning:
+   Buffers: shared hit=121
+ Planning Time: 3.538 ms
+ Execution Time: 137.258 ms
+(328 rows)
+
+=== Q4 fact_sales: store + one month
+                                                                   QUERY PLAN                                                                   
+------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=1152.20..1152.70 rows=200 width=36) (actual time=10.108..10.112 rows=30 loops=1)
+   Sort Key: fact_sales.order_date
+   Sort Method: quicksort  Memory: 26kB
+   Buffers: shared hit=3 read=644
+   ->  HashAggregate  (cost=1141.55..1144.55 rows=200 width=36) (actual time=10.059..10.075 rows=30 loops=1)
+         Group Key: fact_sales.order_date
+         Batches: 1  Memory Usage: 48kB
+         Buffers: shared read=644
+         ->  Seq Scan on fact_sales_202611 fact_sales  (cost=0.00..1130.10 rows=2291 width=11) (actual time=0.037..9.143 rows=2291 loops=1)
+               Filter: ((order_date >= '2026-11-01'::date) AND (order_date < '2026-12-01'::date) AND (store_sk = '578677625874587664'::bigint))
+               Rows Removed by Filter: 25486
+               Buffers: shared read=644
+ Planning:
+   Buffers: shared hit=2 read=1 dirtied=1
+ Planning Time: 0.382 ms
+ Execution Time: 10.197 ms
+(16 rows)
+
+=== Q5 fact_payments: order_id lookup
+                                                                             QUERY PLAN                                                                             
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=16954.58..16954.60 rows=1 width=40) (actual time=73.595..80.946 rows=1 loops=1)
+   Buffers: shared read=11330 written=10
+   ->  Gather  (cost=16954.36..16954.57 rows=2 width=40) (actual time=73.013..80.924 rows=3 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared read=11330 written=10
+         ->  Partial Aggregate  (cost=15954.36..15954.37 rows=1 width=40) (actual time=60.005..60.032 rows=1 loops=3)
+               Buffers: shared read=11330 written=10
+               ->  Parallel Append  (cost=0.00..15952.30 rows=411 width=20) (actual time=55.145..60.021 rows=0 loops=3)
+                     Buffers: shared read=11330 written=10
+                     ->  Parallel Seq Scan on fact_payments_202403 fact_payments_51  (cost=0.00..447.38 rows=1 width=8) (actual time=4.833..4.834 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 17460
+                           Buffers: shared read=319
+                     ->  Parallel Seq Scan on fact_payments_202504 fact_payments_64  (cost=0.00..444.84 rows=1 width=8) (actual time=4.801..4.801 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 17386
+                           Buffers: shared read=317
+                     ->  Parallel Seq Scan on fact_payments_202509 fact_payments_69  (cost=0.00..444.69 rows=51 width=20) (actual time=6.261..6.261 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 17366
+                           Buffers: shared read=317
+                     ->  Parallel Seq Scan on fact_payments_202408 fact_payments_56  (cost=0.00..444.66 rows=1 width=8) (actual time=6.796..6.796 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 17362
+                           Buffers: shared read=317
+                     ->  Parallel Seq Scan on fact_payments_202508 fact_payments_68  (cost=0.00..444.54 rows=1 width=8) (actual time=5.444..5.444 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 17346
+                           Buffers: shared read=317
+                     ->  Parallel Seq Scan on fact_payments_202411 fact_payments_59  (cost=0.00..443.34 rows=1 width=8) (actual time=7.565..7.565 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 17318
+                           Buffers: shared read=316
+                     ->  Parallel Seq Scan on fact_payments_202404 fact_payments_52  (cost=0.00..443.26 rows=1 width=8) (actual time=4.557..4.558 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 17308
+                           Buffers: shared read=316
+                     ->  Parallel Seq Scan on fact_payments_202502 fact_payments_62  (cost=0.00..442.20 rows=1 width=8) (actual time=6.397..6.398 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 17299
+                           Buffers: shared read=315
+                     ->  Parallel Seq Scan on fact_payments_202503 fact_payments_63  (cost=0.00..442.11 rows=1 width=8) (actual time=5.115..5.115 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 17287
+                           Buffers: shared read=315
+                     ->  Parallel Seq Scan on fact_payments_202507 fact_payments_67  (cost=0.00..442.10 rows=1 width=8) (actual time=5.946..5.946 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 17286
+                           Buffers: shared read=315
+                     ->  Parallel Seq Scan on fact_payments_202409 fact_payments_57  (cost=0.00..441.93 rows=1 width=8) (actual time=5.762..5.762 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 17262
+                           Buffers: shared read=315
+                     ->  Parallel Seq Scan on fact_payments_202406 fact_payments_54  (cost=0.00..441.88 rows=1 width=8) (actual time=4.873..4.873 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 17256
+                           Buffers: shared read=315 written=2
+                     ->  Parallel Seq Scan on fact_payments_202506 fact_payments_66  (cost=0.00..441.88 rows=1 width=8) (actual time=5.077..5.077 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 17255
+                           Buffers: shared read=315 written=2
+                     ->  Parallel Seq Scan on fact_payments_202402 fact_payments_50  (cost=0.00..441.86 rows=1 width=8) (actual time=5.395..5.395 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 17253
+                           Buffers: shared read=315
+                     ->  Parallel Seq Scan on fact_payments_202401 fact_payments_49  (cost=0.00..440.38 rows=1 width=8) (actual time=3.336..5.398 rows=1 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 17187
+                           Buffers: shared read=314
+                     ->  Parallel Seq Scan on fact_payments_202407 fact_payments_55  (cost=0.00..439.32 rows=1 width=8) (actual time=5.820..5.820 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 17180
+                           Buffers: shared read=313
+                     ->  Parallel Seq Scan on fact_payments_202410 fact_payments_58  (cost=0.00..439.30 rows=1 width=8) (actual time=6.127..6.128 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 17177
+                           Buffers: shared read=313
+                     ->  Parallel Seq Scan on fact_payments_202501 fact_payments_61  (cost=0.00..438.96 rows=1 width=8) (actual time=5.037..5.037 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 17130
+                           Buffers: shared read=313
+                     ->  Parallel Seq Scan on fact_payments_202405 fact_payments_53  (cost=0.00..437.90 rows=1 width=8) (actual time=4.821..4.821 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 17122
+                           Buffers: shared read=312
+                     ->  Parallel Seq Scan on fact_payments_202412 fact_payments_60  (cost=0.00..437.75 rows=1 width=8) (actual time=1.693..1.693 rows=0 loops=3)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 5701
+                           Buffers: shared read=312
+                     ->  Parallel Seq Scan on fact_payments_202505 fact_payments_65  (cost=0.00..437.74 rows=1 width=8) (actual time=1.414..1.414 rows=0 loops=2)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 8550
+                           Buffers: shared read=312
+                     ->  Parallel Seq Scan on fact_payments_202602 fact_payments_74  (cost=0.00..379.93 rows=25 width=20) (actual time=4.044..4.044 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 17365
+                           Buffers: shared read=317
+                     ->  Parallel Seq Scan on fact_payments_202607 fact_payments_79  (cost=0.00..379.93 rows=25 width=20) (actual time=5.183..5.183 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 17373
+                           Buffers: shared read=317
+                     ->  Parallel Seq Scan on fact_payments_202511 fact_payments_71  (cost=0.00..378.74 rows=25 width=20) (actual time=3.773..3.773 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 17303
+                           Buffers: shared read=316
+                     ->  Parallel Seq Scan on fact_payments_202601 fact_payments_73  (cost=0.00..378.74 rows=25 width=20) (actual time=3.316..3.317 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 17319
+                           Buffers: shared read=316 written=3
+                     ->  Parallel Seq Scan on fact_payments_202611 fact_payments_83  (cost=0.00..378.74 rows=25 width=20) (actual time=3.877..3.877 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 17311
+                           Buffers: shared read=316 written=3
+                     ->  Parallel Seq Scan on fact_payments_202608 fact_payments_80  (cost=0.00..377.54 rows=25 width=20) (actual time=4.967..4.968 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 17268
+                           Buffers: shared read=315
+                     ->  Parallel Seq Scan on fact_payments_202609 fact_payments_81  (cost=0.00..377.54 rows=25 width=20) (actual time=5.514..5.514 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 17266
+                           Buffers: shared read=315
+                     ->  Parallel Seq Scan on fact_payments_202610 fact_payments_82  (cost=0.00..377.54 rows=25 width=20) (actual time=6.272..6.272 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 17288
+                           Buffers: shared read=315
+                     ->  Parallel Seq Scan on fact_payments_202510 fact_payments_70  (cost=0.00..376.34 rows=25 width=20) (actual time=6.931..6.932 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 17227
+                           Buffers: shared read=314
+                     ->  Parallel Seq Scan on fact_payments_202512 fact_payments_72  (cost=0.00..376.34 rows=25 width=20) (actual time=3.520..3.520 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 17221
+                           Buffers: shared read=314
+                     ->  Parallel Seq Scan on fact_payments_202603 fact_payments_75  (cost=0.00..376.34 rows=25 width=20) (actual time=3.100..3.100 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 17224
+                           Buffers: shared read=314
+                     ->  Parallel Seq Scan on fact_payments_202612 fact_payments_84  (cost=0.00..376.34 rows=25 width=20) (actual time=3.268..3.268 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 17202
+                           Buffers: shared read=314
+                     ->  Parallel Seq Scan on fact_payments_202604 fact_payments_76  (cost=0.00..375.14 rows=25 width=20) (actual time=3.996..3.996 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 17178
+                           Buffers: shared read=313
+                     ->  Parallel Seq Scan on fact_payments_202606 fact_payments_78  (cost=0.00..372.74 rows=25 width=20) (actual time=4.172..4.172 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 17046
+                           Buffers: shared read=311
+                     ->  Parallel Seq Scan on fact_payments_202605 fact_payments_77  (cost=0.00..371.54 rows=25 width=20) (actual time=3.988..3.988 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                           Rows Removed by Filter: 17007
+                           Buffers: shared read=310
+                     ->  Parallel Seq Scan on fact_payments_202001 fact_payments_1  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202002 fact_payments_2  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202003 fact_payments_3  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202004 fact_payments_4  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202005 fact_payments_5  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202006 fact_payments_6  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202007 fact_payments_7  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202008 fact_payments_8  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202009 fact_payments_9  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202010 fact_payments_10  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202011 fact_payments_11  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202012 fact_payments_12  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202101 fact_payments_13  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202102 fact_payments_14  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202103 fact_payments_15  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202104 fact_payments_16  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202105 fact_payments_17  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202106 fact_payments_18  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202107 fact_payments_19  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202108 fact_payments_20  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202109 fact_payments_21  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202110 fact_payments_22  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202111 fact_payments_23  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202112 fact_payments_24  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202201 fact_payments_25  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202202 fact_payments_26  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202203 fact_payments_27  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202204 fact_payments_28  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202205 fact_payments_29  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202206 fact_payments_30  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202207 fact_payments_31  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202208 fact_payments_32  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202209 fact_payments_33  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202210 fact_payments_34  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202211 fact_payments_35  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202212 fact_payments_36  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202301 fact_payments_37  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202302 fact_payments_38  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202303 fact_payments_39  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202304 fact_payments_40  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202305 fact_payments_41  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202306 fact_payments_42  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202307 fact_payments_43  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202308 fact_payments_44  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202309 fact_payments_45  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202310 fact_payments_46  (cost=0.00..11.99 rows=1 width=20) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202311 fact_payments_47  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202312 fact_payments_48  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202701 fact_payments_85  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202702 fact_payments_86  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202703 fact_payments_87  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202704 fact_payments_88  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202705 fact_payments_89  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202706 fact_payments_90  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202707 fact_payments_91  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202708 fact_payments_92  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202709 fact_payments_93  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202710 fact_payments_94  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202711 fact_payments_95  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202712 fact_payments_96  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202801 fact_payments_97  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202802 fact_payments_98  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202803 fact_payments_99  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202804 fact_payments_100  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202805 fact_payments_101  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202806 fact_payments_102  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202807 fact_payments_103  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202808 fact_payments_104  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202809 fact_payments_105  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202810 fact_payments_106  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202811 fact_payments_107  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202812 fact_payments_108  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202901 fact_payments_109  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202902 fact_payments_110  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202903 fact_payments_111  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202904 fact_payments_112  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202905 fact_payments_113  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202906 fact_payments_114  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202907 fact_payments_115  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202908 fact_payments_116  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202909 fact_payments_117  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202910 fact_payments_118  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202911 fact_payments_119  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.001 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_202912 fact_payments_120  (cost=0.00..11.99 rows=1 width=20) (actual time=0.000..0.000 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+                     ->  Parallel Seq Scan on fact_payments_default fact_payments_121  (cost=0.00..11.99 rows=1 width=20) (actual time=0.002..0.002 rows=0 loops=1)
+                           Filter: (order_id = 'ORD000000035'::text)
+ Planning:
+   Buffers: shared hit=4914 read=169 dirtied=31
+ Planning Time: 16.133 ms
+ Execution Time: 81.389 ms
+(328 rows)
+
+=== Q6 fact_inventory_snapshot: product + store latest
+                                                                               QUERY PLAN                                                                                
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=2918.51..2918.51 rows=1 width=27) (actual time=3.639..3.667 rows=1 loops=1)
+   Buffers: shared read=228
+   ->  Sort  (cost=2918.51..2918.81 rows=121 width=27) (actual time=3.636..3.663 rows=1 loops=1)
+         Sort Key: fact_inventory_snapshot.snapshot_date DESC
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared read=228
+         ->  Append  (cost=0.00..2917.90 rows=121 width=27) (actual time=2.395..3.652 rows=1 loops=1)
+               Buffers: shared read=228
+               ->  Seq Scan on fact_inventory_snapshot_202001 fact_inventory_snapshot_1  (cost=0.00..21.70 rows=1 width=28) (actual time=0.012..0.012 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202002 fact_inventory_snapshot_2  (cost=0.00..21.70 rows=1 width=28) (actual time=0.003..0.003 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202003 fact_inventory_snapshot_3  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202004 fact_inventory_snapshot_4  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202005 fact_inventory_snapshot_5  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202006 fact_inventory_snapshot_6  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202007 fact_inventory_snapshot_7  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202008 fact_inventory_snapshot_8  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202009 fact_inventory_snapshot_9  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202010 fact_inventory_snapshot_10  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202011 fact_inventory_snapshot_11  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202012 fact_inventory_snapshot_12  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202101 fact_inventory_snapshot_13  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202102 fact_inventory_snapshot_14  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202103 fact_inventory_snapshot_15  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202104 fact_inventory_snapshot_16  (cost=0.00..21.70 rows=1 width=28) (actual time=0.001..0.001 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202105 fact_inventory_snapshot_17  (cost=0.00..21.70 rows=1 width=28) (actual time=0.001..0.001 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202106 fact_inventory_snapshot_18  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202107 fact_inventory_snapshot_19  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202108 fact_inventory_snapshot_20  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202109 fact_inventory_snapshot_21  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202110 fact_inventory_snapshot_22  (cost=0.00..21.70 rows=1 width=28) (actual time=0.001..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202111 fact_inventory_snapshot_23  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202112 fact_inventory_snapshot_24  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202201 fact_inventory_snapshot_25  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202202 fact_inventory_snapshot_26  (cost=0.00..21.70 rows=1 width=28) (actual time=0.001..0.001 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202203 fact_inventory_snapshot_27  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202204 fact_inventory_snapshot_28  (cost=0.00..21.70 rows=1 width=28) (actual time=0.001..0.001 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202205 fact_inventory_snapshot_29  (cost=0.00..21.70 rows=1 width=28) (actual time=0.001..0.001 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202206 fact_inventory_snapshot_30  (cost=0.00..21.70 rows=1 width=28) (actual time=0.001..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202207 fact_inventory_snapshot_31  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202208 fact_inventory_snapshot_32  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202209 fact_inventory_snapshot_33  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202210 fact_inventory_snapshot_34  (cost=0.00..21.70 rows=1 width=28) (actual time=0.001..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202211 fact_inventory_snapshot_35  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202212 fact_inventory_snapshot_36  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202301 fact_inventory_snapshot_37  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202302 fact_inventory_snapshot_38  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202303 fact_inventory_snapshot_39  (cost=0.00..21.70 rows=1 width=28) (actual time=0.001..0.001 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202304 fact_inventory_snapshot_40  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202305 fact_inventory_snapshot_41  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202306 fact_inventory_snapshot_42  (cost=0.00..21.70 rows=1 width=28) (actual time=0.001..0.001 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202307 fact_inventory_snapshot_43  (cost=0.00..21.70 rows=1 width=28) (actual time=0.001..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202308 fact_inventory_snapshot_44  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202309 fact_inventory_snapshot_45  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202310 fact_inventory_snapshot_46  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202311 fact_inventory_snapshot_47  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202312 fact_inventory_snapshot_48  (cost=0.00..21.70 rows=1 width=28) (actual time=0.001..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202401 fact_inventory_snapshot_49  (cost=0.00..21.70 rows=1 width=28) (actual time=0.001..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202402 fact_inventory_snapshot_50  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.003 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202403 fact_inventory_snapshot_51  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202404 fact_inventory_snapshot_52  (cost=0.00..21.70 rows=1 width=28) (actual time=0.001..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202405 fact_inventory_snapshot_53  (cost=0.00..21.70 rows=1 width=28) (actual time=0.001..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202406 fact_inventory_snapshot_54  (cost=0.00..21.70 rows=1 width=28) (actual time=0.001..0.001 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202407 fact_inventory_snapshot_55  (cost=0.00..21.70 rows=1 width=28) (actual time=0.001..0.001 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202408 fact_inventory_snapshot_56  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202409 fact_inventory_snapshot_57  (cost=0.00..21.70 rows=1 width=28) (actual time=0.001..0.001 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202410 fact_inventory_snapshot_58  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202411 fact_inventory_snapshot_59  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202412 fact_inventory_snapshot_60  (cost=0.00..21.70 rows=1 width=28) (actual time=0.001..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202501 fact_inventory_snapshot_61  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202502 fact_inventory_snapshot_62  (cost=0.00..21.70 rows=1 width=28) (actual time=0.001..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202503 fact_inventory_snapshot_63  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202504 fact_inventory_snapshot_64  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202505 fact_inventory_snapshot_65  (cost=0.00..21.70 rows=1 width=28) (actual time=0.001..0.001 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202506 fact_inventory_snapshot_66  (cost=0.00..21.70 rows=1 width=28) (actual time=0.001..0.001 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202507 fact_inventory_snapshot_67  (cost=0.00..21.70 rows=1 width=28) (actual time=0.001..0.001 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202508 fact_inventory_snapshot_68  (cost=0.00..21.70 rows=1 width=28) (actual time=0.001..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202509 fact_inventory_snapshot_69  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202510 fact_inventory_snapshot_70  (cost=0.00..21.70 rows=1 width=28) (actual time=0.001..0.001 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202511 fact_inventory_snapshot_71  (cost=0.00..21.70 rows=1 width=28) (actual time=0.001..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202512 fact_inventory_snapshot_72  (cost=0.00..21.70 rows=1 width=28) (actual time=0.008..0.008 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202601 fact_inventory_snapshot_73  (cost=0.00..46.00 rows=1 width=16) (actual time=0.250..0.250 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+                     Rows Removed by Filter: 1800
+                     Buffers: shared read=19
+               ->  Seq Scan on fact_inventory_snapshot_202602 fact_inventory_snapshot_74  (cost=0.00..46.00 rows=1 width=16) (actual time=0.254..0.254 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+                     Rows Removed by Filter: 1800
+                     Buffers: shared read=19
+               ->  Seq Scan on fact_inventory_snapshot_202603 fact_inventory_snapshot_75  (cost=0.00..46.00 rows=1 width=16) (actual time=0.230..0.230 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+                     Rows Removed by Filter: 1800
+                     Buffers: shared read=19
+               ->  Seq Scan on fact_inventory_snapshot_202604 fact_inventory_snapshot_76  (cost=0.00..46.00 rows=1 width=16) (actual time=0.271..0.271 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+                     Rows Removed by Filter: 1800
+                     Buffers: shared read=19
+               ->  Seq Scan on fact_inventory_snapshot_202605 fact_inventory_snapshot_77  (cost=0.00..46.00 rows=1 width=16) (actual time=0.379..0.379 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+                     Rows Removed by Filter: 1800
+                     Buffers: shared read=19
+               ->  Seq Scan on fact_inventory_snapshot_202606 fact_inventory_snapshot_78  (cost=0.00..46.00 rows=1 width=16) (actual time=0.303..0.303 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+                     Rows Removed by Filter: 1800
+                     Buffers: shared read=19
+               ->  Seq Scan on fact_inventory_snapshot_202607 fact_inventory_snapshot_79  (cost=0.00..46.00 rows=1 width=16) (actual time=0.246..0.246 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+                     Rows Removed by Filter: 1800
+                     Buffers: shared read=19
+               ->  Seq Scan on fact_inventory_snapshot_202608 fact_inventory_snapshot_80  (cost=0.00..46.00 rows=1 width=16) (actual time=0.235..0.235 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+                     Rows Removed by Filter: 1800
+                     Buffers: shared read=19
+               ->  Seq Scan on fact_inventory_snapshot_202609 fact_inventory_snapshot_81  (cost=0.00..46.00 rows=1 width=16) (actual time=0.077..0.295 rows=1 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+                     Rows Removed by Filter: 1799
+                     Buffers: shared read=19
+               ->  Seq Scan on fact_inventory_snapshot_202610 fact_inventory_snapshot_82  (cost=0.00..46.00 rows=1 width=16) (actual time=0.294..0.294 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+                     Rows Removed by Filter: 1800
+                     Buffers: shared read=19
+               ->  Seq Scan on fact_inventory_snapshot_202611 fact_inventory_snapshot_83  (cost=0.00..46.00 rows=1 width=16) (actual time=0.330..0.330 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+                     Rows Removed by Filter: 1800
+                     Buffers: shared read=19
+               ->  Seq Scan on fact_inventory_snapshot_202612 fact_inventory_snapshot_84  (cost=0.00..46.00 rows=1 width=16) (actual time=0.286..0.286 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+                     Rows Removed by Filter: 1800
+                     Buffers: shared read=19
+               ->  Seq Scan on fact_inventory_snapshot_202701 fact_inventory_snapshot_85  (cost=0.00..21.70 rows=1 width=28) (actual time=0.004..0.004 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202702 fact_inventory_snapshot_86  (cost=0.00..21.70 rows=1 width=28) (actual time=0.003..0.003 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202703 fact_inventory_snapshot_87  (cost=0.00..21.70 rows=1 width=28) (actual time=0.003..0.003 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202704 fact_inventory_snapshot_88  (cost=0.00..21.70 rows=1 width=28) (actual time=0.004..0.004 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202705 fact_inventory_snapshot_89  (cost=0.00..21.70 rows=1 width=28) (actual time=0.004..0.004 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202706 fact_inventory_snapshot_90  (cost=0.00..21.70 rows=1 width=28) (actual time=0.003..0.003 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202707 fact_inventory_snapshot_91  (cost=0.00..21.70 rows=1 width=28) (actual time=0.004..0.004 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202708 fact_inventory_snapshot_92  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.003 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202709 fact_inventory_snapshot_93  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202710 fact_inventory_snapshot_94  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202711 fact_inventory_snapshot_95  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202712 fact_inventory_snapshot_96  (cost=0.00..21.70 rows=1 width=28) (actual time=0.003..0.003 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202801 fact_inventory_snapshot_97  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202802 fact_inventory_snapshot_98  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202803 fact_inventory_snapshot_99  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202804 fact_inventory_snapshot_100  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202805 fact_inventory_snapshot_101  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202806 fact_inventory_snapshot_102  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202807 fact_inventory_snapshot_103  (cost=0.00..21.70 rows=1 width=28) (actual time=0.003..0.004 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202808 fact_inventory_snapshot_104  (cost=0.00..21.70 rows=1 width=28) (actual time=0.005..0.005 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202809 fact_inventory_snapshot_105  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202810 fact_inventory_snapshot_106  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202811 fact_inventory_snapshot_107  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202812 fact_inventory_snapshot_108  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.003 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202901 fact_inventory_snapshot_109  (cost=0.00..21.70 rows=1 width=28) (actual time=0.003..0.003 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202902 fact_inventory_snapshot_110  (cost=0.00..21.70 rows=1 width=28) (actual time=0.003..0.003 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202903 fact_inventory_snapshot_111  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202904 fact_inventory_snapshot_112  (cost=0.00..21.70 rows=1 width=28) (actual time=0.001..0.001 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202905 fact_inventory_snapshot_113  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202906 fact_inventory_snapshot_114  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202907 fact_inventory_snapshot_115  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202908 fact_inventory_snapshot_116  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202909 fact_inventory_snapshot_117  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202910 fact_inventory_snapshot_118  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202911 fact_inventory_snapshot_119  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_202912 fact_inventory_snapshot_120  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+               ->  Seq Scan on fact_inventory_snapshot_default fact_inventory_snapshot_121  (cost=0.00..21.70 rows=1 width=28) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: ((product_sk = '155716119501020455'::bigint) AND (store_sk = '416221417832341740'::bigint))
+ Planning:
+   Buffers: shared hit=4023 read=88
+ Planning Time: 14.419 ms
+ Execution Time: 4.038 ms
+(278 rows)
+
+=== Q7 mart_sales_daily: store + one month dashboard range
+                                                        QUERY PLAN                                                         
+---------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=505.86..505.93 rows=30 width=133) (actual time=2.274..2.279 rows=30 loops=1)
+   Sort Key: order_date
+   Sort Method: quicksort  Memory: 29kB
+   Buffers: shared read=280
+   ->  Seq Scan on mart_sales_daily  (cost=0.00..505.12 rows=30 width=133) (actual time=2.171..2.263 rows=30 loops=1)
+         Filter: ((order_date >= '2026-11-01'::date) AND (order_date < '2026-12-01'::date) AND (store_id = 'ST001'::text))
+         Rows Removed by Filter: 12834
+         Buffers: shared read=280
+ Planning:
+   Buffers: shared hit=48 read=5 dirtied=5
+ Planning Time: 0.347 ms
+ Execution Time: 2.305 ms
+(12 rows)
+
+=== Q8 mart_sales_monthly: store + year dashboard filter
+                                                        QUERY PLAN                                                        
+--------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=23.78..23.81 rows=12 width=150) (actual time=0.545..0.548 rows=12 loops=1)
+   Sort Key: month_sort
+   Sort Method: quicksort  Memory: 27kB
+   Buffers: shared hit=3 read=16
+   ->  Seq Scan on mart_sales_monthly  (cost=0.00..23.56 rows=12 width=150) (actual time=0.227..0.530 rows=12 loops=1)
+         Filter: ((month_yyyymm >= '2026-01'::text) AND (month_yyyymm <= '2026-12'::text) AND (store_id = 'ST001'::text))
+         Rows Removed by Filter: 420
+         Buffers: shared read=16
+ Planning:
+   Buffers: shared hit=64 read=4 dirtied=3
+ Planning Time: 0.354 ms
+ Execution Time: 0.569 ms
+(12 rows)
+
+=== Q9 mart_product_margin: product dashboard filter
+                                                        QUERY PLAN                                                         
+---------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=1008.22..1008.25 rows=12 width=116) (actual time=11.353..11.356 rows=12 loops=1)
+   Sort Key: month_yyyymm
+   Sort Method: quicksort  Memory: 26kB
+   Buffers: shared hit=3 read=576
+   ->  Seq Scan on mart_product_margin  (cost=0.00..1008.00 rows=12 width=116) (actual time=6.424..11.323 rows=12 loops=1)
+         Filter: ((month_yyyymm >= '2026-01'::text) AND (product_id = 'PROD0470'::text))
+         Rows Removed by Filter: 28788
+         Buffers: shared read=576
+ Planning:
+   Buffers: shared hit=80 read=9 dirtied=3
+ Planning Time: 0.596 ms
+ Execution Time: 11.381 ms
+(12 rows)
+
