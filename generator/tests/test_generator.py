@@ -6,6 +6,7 @@ import hashlib
 import json
 import math
 import random
+import statistics
 from pathlib import Path
 
 from generator.config import GenerateConfig
@@ -146,3 +147,20 @@ def test_product_category_change_creates_version(tmp_path: Path) -> None:
     for row in rows:
         by_product.setdefault(row["product_id"], set()).add(row["category"])
     assert any(len(categories) >= 2 for categories in by_product.values())
+
+def test_generated_unit_prices_are_plausible_per_currency(tmp_path: Path) -> None:
+    generate(_config(tmp_path))
+    prices: dict[str, list[float]] = {"ARS": [], "USD": []}
+    for path in sorted((tmp_path / "incoming").glob("orders_*.csv")):
+        if "_resend" in path.name:
+            continue
+        with path.open(encoding="utf-8", newline="") as handle:
+            import csv
+
+            for row in csv.DictReader(handle):
+                prices[row["currency"]].append(float(row["unit_price"].replace(",", ".")))
+
+    assert len(prices["ARS"]) > 100
+    assert len(prices["USD"]) > 5
+    assert 1_000 < statistics.median(prices["ARS"]) < 1_000_000
+    assert 1 < statistics.median(prices["USD"]) < 1_000

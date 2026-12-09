@@ -72,8 +72,8 @@ The run also covers:
 
 The `marts_reconcile_facts` check currently confirms:
 
-- fact revenue: `166065134.97`
-- daily revenue: `166065134.97`
-- product revenue: `166065134.97`
+- fact revenue (ARS): `175521074.93`
+- daily revenue (ARS): `175521074.93`
+- product revenue (ARS): `175521074.93`
 - fact revenue ARS: `175521074.93`
 - currency-mart revenue ARS: `175521074.93`

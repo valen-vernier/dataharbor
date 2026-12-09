@@ -9,7 +9,7 @@ with sales as (
         f.order_id,
         f.quantity,
         f.gross_amount,
-        f.net_amount,
+        f.fx_rate_to_ars,
         f.margin_amount,
         f.amount_ars,
         f.amount_usd
@@ -26,8 +26,8 @@ daily as (
         count(distinct s.order_id) as order_count,
         count(*) as order_line_count,
         sum(s.quantity) as units,
-        round(sum(s.gross_amount), 2) as gross_revenue,
-        round(sum(s.net_amount), 2) as revenue,
+        round(sum(s.gross_amount * s.fx_rate_to_ars), 2) as gross_revenue,
+        round(sum(s.amount_ars), 2) as revenue,
         round(sum(s.margin_amount), 2) as margin,
         round(sum(s.amount_ars), 2) as revenue_ars,
         round(sum(s.amount_usd), 2) as revenue_usd

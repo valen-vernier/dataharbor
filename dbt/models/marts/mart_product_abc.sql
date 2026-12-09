@@ -6,7 +6,7 @@ with product_revenue as (
         p.product_id,
         count(distinct f.order_id) as order_count,
         sum(f.quantity) as units,
-        round(sum(f.net_amount), 2) as revenue
+        round(sum(f.amount_ars), 2) as revenue
     from {{ ref('fact_sales') }} as f
     inner join {{ ref('dim_product') }} as p
         on f.product_sk = p.product_sk

@@ -2,7 +2,7 @@ version: 2
 
 models:
   - name: mart_sales_daily
-    description: Daily revenue, margin and order metrics per store.
+    description: Daily ARS revenue, margin and order metrics per store. `revenue` and `revenue_ars` are ARS; `revenue_usd` is USD.
     columns:
       - name: order_date
         data_tests: [not_null]
@@ -21,7 +21,7 @@ models:
           min_value: 1
 
   - name: mart_sales_monthly
-    description: Monthly revenue and margin per store, in ARS and USD.
+    description: Monthly ARS revenue and margin per store. `revenue`, `revenue_ars`, `margin`, and `avg_ticket` are ARS; `revenue_usd` is USD.
     columns:
       - name: month_yyyymm
         data_tests: [not_null]
@@ -40,7 +40,7 @@ models:
           min_value: 1
 
   - name: mart_product_margin
-    description: Monthly revenue, cost and margin per product.
+    description: Monthly ARS revenue, cost, and margin per product. `avg_unit_cost` is ARS per unit.
     columns:
       - name: product_id
         data_tests: [not_null]
@@ -59,7 +59,7 @@ models:
           min_value: 1
 
   - name: mart_product_abc
-    description: ABC classification of products by cumulative revenue.
+    description: ABC classification of products by cumulative ARS revenue.
     columns:
       - name: product_id
         data_tests: [not_null, unique]
@@ -156,7 +156,7 @@ models:
           min_value: 1
 
   - name: mart_sales_currency
-    description: Monthly share of revenue denominated in ARS vs USD.
+    description: Monthly share of revenue denominated in ARS vs USD, converted to ARS.
     columns:
       - name: month_yyyymm
         data_tests: [not_null, unique]

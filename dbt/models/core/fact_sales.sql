@@ -74,6 +74,11 @@ joined as (
         o.discount_pct,
         round(o.quantity * o.unit_price, 2) as gross_amount,
         round(o.quantity * o.unit_price * (1 - o.discount_pct / 100.0), 2) as net_amount,
+        round(
+            round(o.quantity * o.unit_price * (1 - o.discount_pct / 100.0), 2)
+            * coalesce(fx.rate_to_ars, 1.0),
+            2
+        ) as amount_ars,
         round(o.quantity * coalesce(p.cost_price, 0), 2) as cost_amount,
         fx.rate_to_ars,
         o.is_negative_quantity,
@@ -128,11 +133,11 @@ final as (
         joined.gross_amount,
         joined.net_amount,
         joined.cost_amount,
-        round(joined.net_amount - joined.cost_amount, 2) as margin_amount,
+        round(joined.amount_ars - joined.cost_amount, 2) as margin_amount,
         coalesce(joined.rate_to_ars, 1.0) as fx_rate_to_ars,
-        round(joined.net_amount * coalesce(joined.rate_to_ars, 1.0), 2) as amount_ars,
+        joined.amount_ars,
         round(
-            joined.net_amount * coalesce(joined.rate_to_ars, 1.0) / nullif(usd.rate_to_ars, 0),
+            joined.amount_ars / nullif(usd.rate_to_ars, 0),
             2
         ) as amount_usd,
         joined.is_negative_quantity,

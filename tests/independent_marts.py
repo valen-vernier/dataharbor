@@ -73,8 +73,10 @@ class FactLine:
     quantity: int
     gross_amount: Decimal
     net_amount: Decimal
+    gross_amount_ars: Decimal
     cost_amount: Decimal
     margin_amount: Decimal
+    fx_rate_to_ars: Decimal
     amount_ars: Decimal
     amount_usd: Decimal | None
     currency_code: str
@@ -331,11 +333,13 @@ def _build_facts(root: Path) -> list[FactLine]:
             else Decimal("0")
         )
         cost = _round2(Decimal(order.quantity) * cost_price)
-        margin = _round2(net - cost)
-        amount_ars = _round2(net * (fx_rate if fx_rate is not None else Decimal("1")))
+        effective_fx = fx_rate if fx_rate is not None else Decimal("1")
+        gross_ars = _round2(gross * effective_fx)
+        amount_ars = _round2(net * effective_fx)
+        margin = _round2(amount_ars - cost)
         amount_usd = (
-            _round2(net * fx_rate / usd_rate)
-            if fx_rate is not None and usd_rate is not None and usd_rate != 0
+            _round2(amount_ars / usd_rate)
+            if usd_rate is not None and usd_rate != 0
             else None
         )
         facts.append(
@@ -348,8 +352,10 @@ def _build_facts(root: Path) -> list[FactLine]:
                 quantity=order.quantity,
                 gross_amount=gross,
                 net_amount=net,
+                gross_amount_ars=gross_ars,
                 cost_amount=cost,
                 margin_amount=margin,
+                fx_rate_to_ars=effective_fx,
                 amount_ars=amount_ars,
                 amount_usd=amount_usd,
                 currency_code=order.currency_code,
@@ -379,7 +385,7 @@ def _daily(facts: list[FactLine]) -> list[dict[str, Any]]:
 
     rows: list[dict[str, Any]] = []
     for (order_date, store_id), lines in sorted(groups.items()):
-        revenue = _round2(sum((line.net_amount for line in lines), Decimal("0")))
+        revenue = _round2(sum((line.amount_ars for line in lines), Decimal("0")))
         margin = _round2(sum((line.margin_amount for line in lines), Decimal("0")))
         rows.append(
             {
@@ -390,7 +396,10 @@ def _daily(facts: list[FactLine]) -> list[dict[str, Any]]:
                 "order_line_count": len(lines),
                 "units": sum(line.quantity for line in lines),
                 "gross_revenue": _round2(
-                    sum((line.gross_amount for line in lines), Decimal("0"))
+                    sum(
+                        (line.gross_amount * line.fx_rate_to_ars for line in lines),
+                        Decimal("0"),
+                    )
                 ),
                 "revenue": revenue,
                 "margin": margin,
@@ -409,7 +418,7 @@ def _monthly(facts: list[FactLine]) -> list[dict[str, Any]]:
 
     rows: list[dict[str, Any]] = []
     for (month_start, store_id), lines in sorted(groups.items()):
-        revenue = _round2(sum((line.net_amount for line in lines), Decimal("0")))
+        revenue = _round2(sum((line.amount_ars for line in lines), Decimal("0")))
         margin = _round2(sum((line.margin_amount for line in lines), Decimal("0")))
         order_count = len({line.order_id for line in lines})
         rows.append(
@@ -516,7 +525,7 @@ def _margin(facts: list[FactLine], products: dict[str, list[Version]]) -> list[d
 
     rows: list[dict[str, Any]] = []
     for (product_id, month_start), lines in sorted(groups.items()):
-        revenue = _round2(sum((line.net_amount for line in lines), Decimal("0")))
+        revenue = _round2(sum((line.amount_ars for line in lines), Decimal("0")))
         cost = _round2(sum((line.cost_amount for line in lines), Decimal("0")))
         margin = _round2(sum((line.margin_amount for line in lines), Decimal("0")))
         units = sum(line.quantity for line in lines)
@@ -553,7 +562,7 @@ def _abc(facts: list[FactLine], products: dict[str, list[Version]]) -> list[dict
             "product_id": product_id,
             "order_count": len({line.order_id for line in lines}),
             "units": sum(line.quantity for line in lines),
-            "revenue": _round2(sum((line.net_amount for line in lines), Decimal("0"))),
+            "revenue": _round2(sum((line.amount_ars for line in lines), Decimal("0"))),
         }
         for product_id, lines in groups.items()
     ]
@@ -729,9 +738,11 @@ def golden_snapshot(root: Path) -> dict[str, Any]:
     return {
         "fact_sales": {
             "rows": len(facts),
-            "revenue": str(_round2(sum((fact.net_amount for fact in facts), Decimal("0")))),
             "revenue_ars": str(
                 _round2(sum((fact.amount_ars for fact in facts), Decimal("0")))
+            ),
+            "revenue_usd": str(
+                _round2(sum((fact.amount_usd or Decimal("0") for fact in facts), Decimal("0")))
             ),
         },
         "mart_sales_monthly": [

@@ -87,9 +87,21 @@ A unique constraint on `(_source, _batch_id, _row_hash)` makes reloads a no-op.
 - Foreign keys: `date_sk`, `customer_sk`, `product_sk`, `store_sk`,
   `currency_sk`.
 - Business key: `order_line_id = order_id || ':' || line_number`.
-- Measures: `quantity`, `unit_price`, `discount_pct`, `gross_amount`,
-  `net_amount`, `cost_amount`, `margin_amount`, `fx_rate_to_ars`,
-  `amount_ars`, `amount_usd`.
+- Measures and their currency:
+  | Column | Currency | Definition |
+  |--------|----------|------------|
+  | `quantity` | units | Ordered units (can be negative for returns). |
+  | `unit_price` | transaction currency | Price per unit in `currency_code`. |
+  | `discount_pct` | percent | Line discount, `0`-`100`. |
+  | `gross_amount` | transaction currency | `quantity * unit_price`. |
+  | `net_amount` | transaction currency | `gross_amount * (1 - discount_pct / 100)`. |
+  | `cost_amount` | ARS | `quantity * dim_product.cost_price`; product cost is stored in ARS. |
+  | `margin_amount` | ARS | `amount_ars - cost_amount`. |
+  | `fx_rate_to_ars` | ARS per transaction-currency unit | ARS units per one unit of `currency_code` on `order_date`. |
+  | `amount_ars` | ARS | `net_amount * fx_rate_to_ars`; canonical revenue measure. |
+  | `amount_usd` | USD | `amount_ars / USD rate_to_ars` for the same date. |
+- **Do not add `gross_amount` or `net_amount` across currencies.** They are
+  transaction-currency measures; use `amount_ars` or `amount_usd` for totals.
 - Quality flags: `is_negative_quantity`, `is_price_outlier` (unit price,
   normalized to ARS, deviates more than 50% from the product base price at
   `order_date`), `is_missing_customer`, `is_missing_product`,
@@ -118,30 +130,90 @@ A unique constraint on `(_source, _batch_id, _row_hash)` makes reloads a no-op.
 
 ## 5. Currency conversion
 
-- `seed_exchange_rates(date, currency_code, rate_to_ars)`.
-- `fact_sales.amount_ars = net_amount * fx_rate_to_ars` when the sale currency
-  is ARS and rate is 1; when USD, the USD→ARS rate for the order date applies.
-- `amount_usd = amount_ars / rate_usd_ars` using the same date's USD rate.
+- `seed_exchange_rates(date, currency_code, rate_to_ars)` stores ARS units per
+  one unit of the transaction currency. ARS rows use `1.0`; USD rows use the
+  USD/ARS rate for the order date.
+- `fact_sales.amount_ars = net_amount * fx_rate_to_ars`.
+- `fact_sales.amount_usd = amount_ars / rate_usd_ars` using the same date's USD
+  rate. A USD sale therefore has `amount_usd` equal to its transaction-currency
+  `net_amount`.
 - Missing rate falls back to the most recent prior rate; if none exists,
   `fx_rate_to_ars` defaults to `1.0`, the row is flagged with
   `is_missing_fx_rate`, and a DQ alert is raised (no silent data loss).
 
+### 5.1 Canonical revenue rule
+
+`core.fact_sales` has **no `revenue` column**. Its revenue measures are
+`amount_ars` (canonical total) and `amount_usd` (USD total). The transaction-
+currency `net_amount` must not be summed across ARS and USD rows.
+
+In `marts`, every unqualified revenue or margin metric is in **ARS**:
+
+- `revenue` = `sum(amount_ars)` (ARS).
+- `gross_revenue` = `sum(gross_amount * fx_rate_to_ars)` (ARS).
+- `cost` = `sum(cost_amount)` (ARS).
+- `margin` = `sum(margin_amount)` = `revenue - cost` (ARS).
+- `avg_ticket` and `avg_unit_cost` are ARS.
+- `revenue_ars` is the explicit alias of `revenue`; both are ARS.
+- `revenue_usd` is USD. `revenue_ars_denominated` and
+  `revenue_usd_denominated_ars` are ARS conversions of lines originally
+  denominated in ARS and USD respectively.
+
 ## 6. Marts
+
+All unqualified money metrics below are ARS unless the column name says
+otherwise. `revenue` and `revenue_ars` are the same ARS value; the explicit
+suffix is preferred in new SQL. Shares and percentages are unitless ratios.
+
+| Model | Metric | Unit | Definition |
+|-------|--------|------|------------|
+| `mart_sales_daily` | `gross_revenue` | ARS | `sum(gross_amount * fx_rate_to_ars)` |
+| `mart_sales_daily` | `revenue` | ARS | `sum(amount_ars)` |
+| `mart_sales_daily` | `margin` | ARS | `sum(margin_amount)` |
+| `mart_sales_daily` | `margin_pct` | ratio | `margin / revenue` |
+| `mart_sales_daily` | `revenue_ars` | ARS | `sum(amount_ars)`; explicit alias of `revenue` |
+| `mart_sales_daily` | `revenue_usd` | USD | `sum(amount_usd)` |
+| `mart_sales_monthly` | `revenue` | ARS | `sum(amount_ars)` |
+| `mart_sales_monthly` | `margin` | ARS | `sum(margin_amount)` |
+| `mart_sales_monthly` | `margin_pct` | ratio | `margin / revenue` |
+| `mart_sales_monthly` | `avg_ticket` | ARS | `revenue / order_count` |
+| `mart_sales_monthly` | `revenue_ars` | ARS | `sum(amount_ars)`; explicit alias of `revenue` |
+| `mart_sales_monthly` | `revenue_usd` | USD | `sum(amount_usd)` |
+| `mart_product_margin` | `revenue` | ARS | `sum(amount_ars)` |
+| `mart_product_margin` | `cost` | ARS | `sum(cost_amount)` |
+| `mart_product_margin` | `margin` | ARS | `sum(margin_amount)` |
+| `mart_product_margin` | `margin_pct` | ratio | `margin / revenue` |
+| `mart_product_margin` | `avg_unit_cost` | ARS/unit | `cost / units` |
+| `mart_product_abc` | `revenue` | ARS | `sum(amount_ars)` per product |
+| `mart_product_abc` | `total_revenue` | ARS | total product revenue in the ranking |
+| `mart_product_abc` | `revenue_share` | ratio | `revenue / total_revenue` |
+| `mart_product_abc` | `cumulative_share` | ratio | cumulative revenue share, clamped to `[0, 1]` |
+| `mart_customer_rfm` | `monetary` | ARS | `sum(amount_ars)` per customer |
+| `mart_sales_currency` | `revenue_ars_denominated` | ARS | ARS-converted revenue from rows whose transaction currency is ARS |
+| `mart_sales_currency` | `revenue_usd_denominated_ars` | ARS | ARS-converted revenue from rows whose transaction currency is USD |
+| `mart_sales_currency` | `revenue_ars` | ARS | `sum(amount_ars)` across both currencies |
+| `mart_sales_currency` | `revenue_usd` | USD | `sum(amount_usd)` across both currencies |
+| `mart_sales_currency` | `usd_share` | ratio | `revenue_usd_denominated_ars / revenue_ars` |
+| `mart_inventory` | `unit_cost` | ARS/unit | Latest snapshot unit cost |
+| `mart_inventory` | `inventory_value` | ARS | `quantity_on_hand * unit_cost` |
+
+Grain and purpose:
 
 | Model | Grain | Purpose |
 |-------|-------|---------|
-| `mart_sales_daily` | day × store | revenue, orders, units, margin |
-| `mart_sales_monthly` | month × store | monthly trend, ARS + USD |
-| `mart_product_margin` | product × month | revenue, cost, margin %, ABC |
+| `mart_sales_daily` | day + store | revenue, orders, units, margin |
+| `mart_sales_monthly` | month + store | monthly trend, ARS + USD |
+| `mart_product_margin` | product + month | revenue, cost, margin %, ABC |
 | `mart_product_abc` | product | ABC classification by cumulative revenue |
 | `mart_customer_rfm` | customer | recency, frequency, monetary + segment |
-| `mart_cohort_retention` | cohort month × month offset | retention matrix |
+| `mart_cohort_retention` | cohort month + month offset | retention matrix |
 | `mart_sales_currency` | month | ARS vs USD revenue |
-| `mart_inventory` | product × store (latest) | current stock, reorder flag |
+| `mart_inventory` | product + store (latest) | current stock, reorder flag |
 
-ABC rule: sort products by revenue desc, cumulative share ≤ 80% → A, ≤ 95% → B,
-else C. RFM: quintile scores 1–5 per dimension; segment labels in Spanish.
-Cohort retention: cohort = first purchase month, retention by month offset.
+ABC rule: sort products by ARS revenue desc, cumulative share <= 80% -> A,
+<= 95% -> B, else C. RFM: quintile scores 1-5 per dimension; segment labels in
+Spanish. Cohort retention: cohort = first purchase month, retention by month
+offset.
 
 ## 7. Data quality model
 

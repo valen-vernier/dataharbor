@@ -200,15 +200,15 @@ def test_marts_match_golden_snapshot(
         """
         select
             count(*) as rows,
-            round(sum(net_amount), 2) as revenue,
-            round(sum(amount_ars), 2) as revenue_ars
+            round(sum(amount_ars), 2) as revenue_ars,
+            round(sum(amount_usd), 2) as revenue_usd
         from core.fact_sales
         """,
     )
     assert {
         "rows": fact["rows"],
-        "revenue": str(fact["revenue"]),
         "revenue_ars": str(fact["revenue_ars"]),
+        "revenue_usd": str(fact["revenue_usd"]),
     } == golden["fact_sales"]
 
     monthly = query(

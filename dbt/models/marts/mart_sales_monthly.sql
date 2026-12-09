@@ -11,7 +11,6 @@ with sales as (
         f.store_sk,
         f.order_id,
         f.quantity,
-        f.net_amount,
         f.margin_amount,
         f.amount_ars,
         f.amount_usd
@@ -32,7 +31,7 @@ monthly as (
         s.store_sk,
         count(distinct s.order_id) as order_count,
         sum(s.quantity) as units,
-        round(sum(s.net_amount), 2) as revenue,
+        round(sum(s.amount_ars), 2) as revenue,
         round(sum(s.margin_amount), 2) as margin,
         round(sum(s.amount_ars), 2) as revenue_ars,
         round(sum(s.amount_usd), 2) as revenue_usd

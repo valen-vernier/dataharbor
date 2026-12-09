@@ -10,7 +10,7 @@ with product_sales as (
         d.month_name,
         count(distinct f.order_id) as order_count,
         sum(f.quantity) as units,
-        round(sum(f.net_amount), 2) as revenue,
+        round(sum(f.amount_ars), 2) as revenue,
         round(sum(f.cost_amount), 2) as cost,
         round(sum(f.margin_amount), 2) as margin
     from {{ ref('fact_sales') }} as f

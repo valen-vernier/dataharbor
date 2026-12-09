@@ -278,7 +278,7 @@ class DataQualityRunner:
         row = self._query(
             """
             select
-                (select round(sum(net_amount), 2) from core.fact_sales) as fact_revenue,
+                (select round(sum(amount_ars), 2) from core.fact_sales) as fact_revenue,
                 (select round(sum(revenue), 2) from marts.mart_sales_daily) as daily_revenue,
                 (select round(sum(revenue), 2) from marts.mart_product_margin) as product_revenue,
                 (select round(sum(amount_ars), 2) from core.fact_sales) as fact_ars,

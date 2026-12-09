@@ -1,79 +1,79 @@
 {
   "fact_sales": {
     "rows": 3000,
-    "revenue": "166065134.97",
-    "revenue_ars": "175521074.93"
+    "revenue_ars": "175521074.93",
+    "revenue_usd": "216990.03"
   },
   "mart_sales_monthly": [
     {
       "month": "2026-01",
-      "revenue": "10549551.74",
+      "revenue": "11637819.19",
       "revenue_ars": "11637819.19",
       "order_count": 127
     },
     {
       "month": "2026-02",
-      "revenue": "11290501.79",
+      "revenue": "12209834.93",
       "revenue_ars": "12209834.93",
       "order_count": 139
     },
     {
       "month": "2026-03",
-      "revenue": "11729266.64",
+      "revenue": "12209198.03",
       "revenue_ars": "12209198.03",
       "order_count": 131
     },
     {
       "month": "2026-04",
-      "revenue": "11289001.08",
+      "revenue": "11628749.34",
       "revenue_ars": "11628749.34",
       "order_count": 132
     },
     {
       "month": "2026-05",
-      "revenue": "12695621.64",
+      "revenue": "13039038.42",
       "revenue_ars": "13039038.42",
       "order_count": 130
     },
     {
       "month": "2026-06",
-      "revenue": "12599716.38",
+      "revenue": "13556353.67",
       "revenue_ars": "13556353.67",
       "order_count": 133
     },
     {
       "month": "2026-07",
-      "revenue": "10918658.80",
+      "revenue": "11723216.00",
       "revenue_ars": "11723216.00",
       "order_count": 130
     },
     {
       "month": "2026-08",
-      "revenue": "24907102.88",
+      "revenue": "25993820.44",
       "revenue_ars": "25993820.44",
       "order_count": 133
     },
     {
       "month": "2026-09",
-      "revenue": "18887143.34",
+      "revenue": "20732426.82",
       "revenue_ars": "20732426.82",
       "order_count": 126
     },
     {
       "month": "2026-10",
-      "revenue": "15052374.63",
+      "revenue": "15941315.35",
       "revenue_ars": "15941315.35",
       "order_count": 135
     },
     {
       "month": "2026-11",
-      "revenue": "11787114.67",
+      "revenue": "12034084.95",
       "revenue_ars": "12034084.95",
       "order_count": 128
     },
     {
       "month": "2026-12",
-      "revenue": "14359081.38",
+      "revenue": "14815217.79",
       "revenue_ars": "14815217.79",
       "order_count": 116
     }

@@ -1,7 +1,7 @@
 with fact as (
 
     select
-        round(sum(net_amount), 2) as revenue,
+        round(sum(amount_ars), 2) as revenue,
         round(sum(margin_amount), 2) as margin,
         round(sum(amount_ars), 2) as revenue_ars,
         round(sum(amount_usd), 2) as revenue_usd
