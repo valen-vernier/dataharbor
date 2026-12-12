@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
 
+import pytest
+
+import ingestion.dq as dq
 from ingestion.dq import CheckResult, evaluate_freshness, evaluate_volume, summarize
 
 
@@ -63,3 +67,34 @@ def test_summarize_counts_statuses() -> None:
 
     assert summary["status"] == "failed"
     assert summary["counts"] == {"pass": 1, "warn": 1, "fail": 1}
+
+
+def _patch_runner(monkeypatch: pytest.MonkeyPatch, results: list[CheckResult]) -> None:
+    monkeypatch.setattr(
+        dq,
+        "get_settings",
+        lambda: SimpleNamespace(transform_url="postgresql://unused"),
+    )
+
+    def fake_run(self: dq.DataQualityRunner) -> list[CheckResult]:
+        return list(results)
+
+    monkeypatch.setattr(dq.DataQualityRunner, "run", fake_run)
+
+
+def test_main_exits_zero_when_only_warnings(monkeypatch: pytest.MonkeyPatch) -> None:
+    _patch_runner(
+        monkeypatch,
+        [CheckResult(check_name="warn_only", layer="core", status="warn")],
+    )
+
+    assert dq.main(["--no-persist"]) == 0
+
+
+def test_main_exits_nonzero_when_any_check_fails(monkeypatch: pytest.MonkeyPatch) -> None:
+    _patch_runner(
+        monkeypatch,
+        [CheckResult(check_name="boom", layer="core", status="fail")],
+    )
+
+    assert dq.main(["--no-persist"]) == 1

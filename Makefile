@@ -60,7 +60,7 @@ dbt-docs: ## Generate dbt docs
 
 .PHONY: pipeline
 pipeline: generate ingest seeds dbt dbt-docs ## End-to-end local pipeline
-	$(PY) -m ingestion.dq --all || true
+	$(PY) -m ingestion.dq --all
 
 .PHONY: bi
 bi: ## Provision the Metabase warehouse connection, cards and dashboards
