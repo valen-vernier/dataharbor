@@ -14,7 +14,7 @@ the dbt output are reproducible.
 |---------|------------:|-------:|-------|-----|-----:|-------:|---------:|--------------:|-------------:|---------------:|
 | Local warehouse / CI integration | 3,000 | 12 | 2026-01-01 | 2026-12-07 | 42 | 1,560 | 1,867 | 5,945 | 1,143 | 21,600 |
 | CI Python artifact | 2,000 | 12 | generated at run time | generated at run time | 42 | not measured | not measured | not measured | not measured | not measured |
-| Docker Compose smoke defaults | 25,000 | 36 | generated at run time | generated at run time | 42 | 13,032 | 15,597 | 5,952 | 1,166 | 21,600 |
+| Docker Compose smoke defaults | 25,000 | 36 | generated at run time | generated at run time | 42 | 13,053 | 15,610 | 5,952 | 1,167 | 21,600 |
 | Performance run (Phase 7) | 1,000,000 | 36 | 2024-01-01 | 2026-12-07 | 42 | 518,274 | 621,042 | 5,952 | 1,166 | 21,600 |
 
 The 3,000-line dataset is generated with:
@@ -35,20 +35,17 @@ python -m generator --order-lines 1000000 --months 36 --end-date 2026-12-07 --ou
 
 ## Docker Compose smoke
 
-Verified on 2026-12-08 with the Compose defaults (25,000 order lines / 36
-months / seed 42) and a fresh PostgreSQL volume. Ports were overridden to avoid
-the local demo services; the images and pipeline commands were the normal ones.
-The pipeline exit code was `0`. This run predates the currency-semantics dbt
-test, so its historical dbt count is `167`; the current local builds report
-`168`.
+Verified on 2026-12-12 with the Compose defaults (25,000 order lines / 36
+months / seed 42) and a fresh PostgreSQL volume. The pipeline exited `0` and the
+CI gate runs `python -m ingestion.smoke`, which prints the layer counts and the
+data-quality summary and fails the job if a required table is missing or empty.
 
-- dbt: `PASS=167 WARN=0 ERROR=0 SKIP=0 TOTAL=167` (historical run).
-- Metabase: `database=2 collection=5 cards=17 dashboards=5`.
-- DQ: `13 pass, 1 warn, 0 fail`; the expected warning was
+- `SMOKE OK`; DQ `13 pass, 1 warn, 0 fail`. The expected warning is
   `fact_sales_missing_dimensions flagged=276 total=25000` (1.104%).
-- `core.fact_sales`: 25,000 rows, revenue ARS `1,780,938,459.08`, revenue
-  USD `2,661,747.55`.
-- `core.fact_payments`: 15,597 rows; `marts.mart_sales_daily`: 8,194 rows.
+- `core.fact_sales`: 25,000 rows; `core.fact_payments`: 15,610 rows;
+  `marts.mart_sales_daily`: 8,235 rows; `marts.mart_sales_monthly`: 432 rows.
+- Raw counts: `orders` 25,000, `payments` 15,610, `products` 1,167,
+  `customers` 5,952, `inventory_snapshot` 21,600.
 
 ## Environment used
 
@@ -66,6 +63,39 @@ $env:DH_READER_URL="postgresql://dh_reader:reader_pw@localhost:55432/dataharbor"
 $env:DH_API_BASE_URL="http://localhost:8099"
 $env:DH_API_TOKEN="demo-token"
 ```
+
+## Continuous integration
+
+Verified on 2026-12-12 against `HEAD` `093d687` (GitHub Actions run
+`48929849456`); every job passed:
+
+| Job | Evidence |
+|-----|----------|
+| Python lint, types, unit tests | ruff clean, mypy `53 source files`, `61 passed, 18 deselected` |
+| Integration (Postgres) | `18 passed` with `0 skipped`; dbt `PASS=168`; Metabase `database=2 collection=5 cards=17 dashboards=5` |
+| sqlfluff + dbt parse | SQLFluff clean, dbt parse ok |
+| Docker build | image built |
+| Docker Compose smoke | pipeline exit `0`; `SMOKE OK`; DQ `13 pass, 1 warn, 0 fail` |
+| Secret scan | gitleaks clean |
+
+The integration step fails the job when any test is skipped
+(`grep -qE "[0-9]+ skipped"`), so environment-gated `pytest.skip` branches cannot
+hide coverage loss. Only the Node.js 20 deprecation warnings remain.
+
+## Assertion audit
+
+Command:
+
+```powershell
+git log -p -- 'tests' 'ingestion/tests' 'generator/tests' 'dbt/tests' 'dbt/models' '*threshold*' |
+  Select-String -Pattern '^-.*(assert|severity|threshold|error_if|warn_if|accepted_values)'
+```
+
+Result: no removed assertion, severity, threshold or dbt test configuration in
+the repository history. The only `|| true` in CI is the best-effort dashboard
+summary publisher, not a gate; there is no `continue-on-error`, `--exit-zero` or
+`--no-verify`. Skip markers are environment gates (missing warehouse, missing
+`DH_METABASE_URL`, missing `dagster`) and the integration job rejects any skip.
 
 ## dbt build
 
@@ -140,13 +170,13 @@ without a database (or generated data).
 python -m pytest -m "not integration" -o addopts="" -q
 ```
 
-Result: `59 passed, 18 deselected` (unit job; zero skipped).
+Result: `61 passed, 18 deselected` (unit job; zero skipped).
 
 ```powershell
 python -m pytest -m integration -o addopts="" -q
 ```
 
-Result: `18 passed, 0 skipped, 59 deselected` against a live PostgreSQL and
+Result: `18 passed, 0 skipped, 61 deselected` against a live PostgreSQL and
 Metabase. The CI integration job fails if any integration test is skipped.
 
 The independent mart suite runs against the generated source files, not the
@@ -335,7 +365,7 @@ python -m sqlfluff lint dbt/models --dialect postgres
 python -m pip check
 ```
 
-Results: ruff clean; mypy `Success: no issues found in 52 source files`;
+Results: ruff clean; mypy `Success: no issues found in 53 source files`;
 SQLFluff clean; pip check clean.
 
 ## Current-date checks
