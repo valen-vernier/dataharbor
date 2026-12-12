@@ -197,6 +197,11 @@ jobs:
     needs: [python]
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install package
+        run: pip install -e .
       - name: docker compose up
         run: docker compose up --build -d
       - name: Wait for pipeline
@@ -204,12 +209,25 @@ jobs:
           for i in $(seq 1 60); do
             status=$(docker inspect -f '{{.State.Status}}' dataharbor-pipeline-1 2>/dev/null || echo missing)
             exitcode=$(docker inspect -f '{{.State.ExitCode}}' dataharbor-pipeline-1 2>/dev/null || echo 1)
-            if [ "$status" = "exited" ]; then echo "pipeline exited: $exitcode"; break; fi
+            if [ "$status" = "exited" ]; then
+              echo "pipeline exited: $exitcode"
+              if [ "$exitcode" != "0" ]; then
+                docker compose logs pipeline | tail -n 200
+                exit 1
+              fi
+              break
+            fi
             sleep 10
           done
-          docker compose logs pipeline | tail -n 200
+          if [ "$status" != "exited" ]; then
+            echo "pipeline did not finish within the timeout"
+            docker compose logs pipeline | tail -n 200
+            exit 1
+          fi
       - name: Smoke summary
-        run: python -m ingestion.smoke | tee smoke.txt
+        run: |
+          set -o pipefail
+          python -m ingestion.smoke | tee smoke.txt
       - name: Publish summary
         if: always()
         run: cat smoke.txt >> "$GITHUB_STEP_SUMMARY" || true
