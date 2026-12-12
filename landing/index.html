@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DataHarbor — mini data warehouse para PyMEs</title>
+  <meta name="description" content="DataHarbor convierte datos desordenados de una PyME en tableros confiables: ingestión idempotente, modelo estrella, calidad de datos y dashboards en español.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#top">DataHarbor</a>
+    <nav aria-label="Principal">
+      <a href="#problema">Problema</a>
+      <a href="#solucion">Solución</a>
+      <a href="#evidencia">Evidencia</a>
+      <a href="#empezar">Empezar</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <p class="eyebrow">Mini data warehouse llave en mano</p>
+      <h1>De planillas sueltas a tableros que se pueden defender.</h1>
+      <p class="lead">
+        DataHarbor toma datos desordenados de una PyME —archivos CSV/XLSX, una
+        base ERP y una API REST— y los convierte en marts probados, con calidad
+        de datos visible y tableros en español.
+      </p>
+      <div class="actions">
+        <a class="button primary" href="https://github.com/valen-vernier/dataharbor">Ver el repositorio</a>
+        <a class="button ghost" href="#empezar">Empezar en un comando</a>
+      </div>
+      <p class="note">Los datos de la demo son sintéticos. No se exponen datos de clientes.</p>
+    </section>
+
+    <section id="problema" class="section">
+      <h2>El problema no es el gráfico</h2>
+      <div class="grid three">
+        <article class="card">
+          <h3>Cargar sin duplicar</h3>
+          <p>Reenvíos, formatos distintos y errores de tipeo. Recargar el mismo lote no puede inflar los totales.</p>
+        </article>
+        <article class="card">
+          <h3>Un número, un significado</h3>
+          <p>Facturación, margen o stock tienen que definirse igual en todos los tableros, con moneda y fecha claras.</p>
+        </article>
+        <article class="card">
+          <h3>Enterarse de los errores</h3>
+          <p>Si faltan clientes o cambia el formato de una columna, hay que detectarlo y poder explicarlo.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="solucion" class="section alt">
+      <h2>Qué hace DataHarbor</h2>
+      <div class="flow" aria-label="Flujo de datos">
+        <span>CSV / XLSX</span><span>ERP</span><span>API REST</span>
+        <i aria-hidden="true">→</i>
+        <span class="strong">raw</span><i aria-hidden="true">→</i>
+        <span class="strong">staging</span><i aria-hidden="true">→</i>
+        <span class="strong">core</span><i aria-hidden="true">→</i>
+        <span class="strong">marts</span><i aria-hidden="true">→</i>
+        <span>Metabase</span>
+      </div>
+
+      <div class="grid two">
+        <article class="card">
+          <h3>Ingestión idempotente</h3>
+          <p>Contratos de datos, perfilado, filas rechazadas con motivo y detección de desvíos de esquema.</p>
+        </article>
+        <article class="card">
+          <h3>Modelo estrella</h3>
+          <p>Dimensiones SCD2, miembros inferidos, hechos particionados por mes y conversión ARS/USD.</p>
+        </article>
+        <article class="card">
+          <h3>Ocho marts de negocio</h3>
+          <p>Ventas diarias y mensuales, exposición por moneda, margen, ABC, RFM, cohortes e inventario.</p>
+        </article>
+        <article class="card">
+          <h3>Calidad visible</h3>
+          <p>Reconciliación de marts contra los hechos, frescura, anomalías de volumen y tablero de estado.</p>
+        </article>
+        <article class="card">
+          <h3>Cinco tableros en español</h3>
+          <p>17 preguntas guardadas en Metabase, aprovisionadas automáticamente (locale <code>es</code>).</p>
+        </article>
+        <article class="card">
+          <h3>Orquestación</h3>
+          <p>Dagster con assets, schedule diario, sensor de archivos, alertas y backfill mensual.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="evidencia" class="section">
+      <h2>Evidencia, no promesas</h2>
+      <p class="lead small">Cada número sale de un comando reproducible documentado en el repositorio.</p>
+      <ul class="stats">
+        <li><strong>168</strong><span>nodos de <code>dbt build</code> en verde</span></li>
+        <li><strong>61 + 18</strong><span>tests unitarios + de integración (0 omitidos en CI)</span></li>
+        <li><strong>1.000.000</strong><span>líneas en el dataset de performance medido</span></li>
+        <li><strong>13 / 1 / 0</strong><span>pass / warn / fail de calidad en la demo</span></li>
+      </ul>
+      <p class="note">
+        El benchmark de performance usa <code>EXPLAIN (ANALYZE, BUFFERS)</code>
+        con corridas en caliente y en frío. Los índices que no usaron los planes
+        se midieron y se eliminaron.
+      </p>
+    </section>
+
+    <section id="empezar" class="section alt">
+      <h2>Empezar</h2>
+      <p>Requiere Docker con Compose.</p>
+      <pre><code>git clone https://github.com/valen-vernier/dataharbor.git
+cd dataharbor
+cp .env.example .env
+docker compose up --build</code></pre>
+      <p class="note">Cuando termina el servicio <code>pipeline</code>, abrí Metabase en <code>localhost:3000</code> y Dagster en <code>localhost:3001</code>.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>DataHarbor · Licencia MIT para el código propio · Metabase OSS mantiene su licencia AGPLv3.</p>
+    <p><a href="https://github.com/valen-vernier/dataharbor">github.com/valen-vernier/dataharbor</a></p>
+  </footer>
+</body>
+</html>
