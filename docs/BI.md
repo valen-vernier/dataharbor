@@ -1,8 +1,8 @@
 # BI and tenant provisioning
 
-DataHarbor ships Spanish (es-AR) Metabase dashboards and a schema-set-based tenant
-bootstrap. Both are idempotent: rerunning them updates managed objects instead of
-creating duplicates.
+DataHarbor ships Spanish Metabase dashboards (Argentine business vocabulary)
+and a schema-set-based tenant bootstrap. Both are idempotent: rerunning them
+updates managed objects instead of creating duplicates.
 
 ## Metabase
 

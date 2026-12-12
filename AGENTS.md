@@ -13,7 +13,9 @@ Spanish dashboards from Metabase. Orchestration is Dagster.
 
 ## Language policy
 
-- **Product UI, dashboards, end-user docs**: Spanish (es-AR).
+- **Product UI, dashboards, end-user docs**: Spanish content with Argentine
+  business vocabulary. Metabase's supported site locale is `es`; do not claim
+  the unsupported `es-AR` Metabase locale.
 - **Code, comments, commit messages, developer docs, README body**: English,
   except the Spanish README section which comes first.
 - Never mix languages inside a single file unless it is explicitly bilingual.
@@ -100,7 +102,7 @@ still run pure-Python unit tests with `pytest ingestion generator`.
 | 4 | Marts + DQ framework (dbt tests, reconciliation, anomaly detection) + golden tests | done |
 | 5 | Dagster orchestration, schedules, sensors, backfills, observability, alerts | done |
 | 6 | Metabase provisioning + Spanish dashboards + multi-tenant bootstrap | done |
-| 7 | Performance: partitioning, indexes, matviews, EXPLAIN before/after | pending |
+| 7 | Performance: partitioning, measured indexes, materialization, EXPLAIN before/after | done |
 | 8 | Verification: CI + smoke green, assertion audit, PROJECT_FACTS | pending |
 | 9 | Packaging: README ES/EN, demo, commercial docs, CV entry, landing, release | pending |
 

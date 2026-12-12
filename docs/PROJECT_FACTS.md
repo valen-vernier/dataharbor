@@ -38,9 +38,11 @@ python -m generator --order-lines 1000000 --months 36 --end-date 2026-12-07 --ou
 Verified on 2026-12-08 with the Compose defaults (25,000 order lines / 36
 months / seed 42) and a fresh PostgreSQL volume. Ports were overridden to avoid
 the local demo services; the images and pipeline commands were the normal ones.
-The pipeline exit code was `0`.
+The pipeline exit code was `0`. This run predates the currency-semantics dbt
+test, so its historical dbt count is `167`; the current local builds report
+`168`.
 
-- dbt: `PASS=167 WARN=0 ERROR=0 SKIP=0 TOTAL=167`.
+- dbt: `PASS=167 WARN=0 ERROR=0 SKIP=0 TOTAL=167` (historical run).
 - Metabase: `database=2 collection=5 cards=17 dashboards=5`.
 - DQ: `13 pass, 1 warn, 0 fail`; the expected warning was
   `fact_sales_missing_dimensions flagged=276 total=25000` (1.104%).
@@ -73,7 +75,7 @@ Dataset: 3,000 order lines / 12 months / seed 42 / end date 2026-12-07.
 python -m dbt.cli.main build --project-dir dbt --profiles-dir dbt
 ```
 
-Result: `PASS=167 WARN=0 ERROR=0 SKIP=0 TOTAL=167`.
+Result: `PASS=168 WARN=0 ERROR=0 SKIP=0 TOTAL=168`.
 
 ## Phase 7 performance run
 
@@ -94,45 +96,58 @@ Ingestion: `ok: true`; 40 file batches; `rows_read=1,655,937`;
 `rows_written=1,628,160`; `duplicates_skipped=27,777`; ERP stores 12 and
 inventory 21,600; API 1,166 rows read/written.
 
-dbt build: `PASS=167 WARN=0 ERROR=0 SKIP=0 TOTAL=167`.
+dbt build: `PASS=168 WARN=0 ERROR=0 SKIP=0 TOTAL=168`.
 
 Warehouse counts: `core.fact_sales=1,000,000`;
 `core.fact_payments=621,042`; `core.fact_inventory_snapshot=21,600`;
 `marts.mart_sales_daily=12,864`; `marts.mart_sales_monthly=432`;
 `marts.mart_product_margin=28,800`.
 
-`EXPLAIN (ANALYZE, BUFFERS)` timings (milliseconds, one warm-cache run):
+Final `EXPLAIN (ANALYZE, BUFFERS)` medians (milliseconds, five warm runs and
+three PostgreSQL-container-restart cold runs):
 
-| Query | Before | After fact indexes | After mart indexes |
-|-------|-------:|-------------------:|-------------------:|
-| Q1 full-year sales aggregate | 178.686 | 173.469 | 169.574 |
-| Q2 selective `product_sk` | 145.968 | 4.879 | 5.477 |
-| Q3 `order_id` lookup | 137.258 | 2.543 | 3.877 |
-| Q4 store + month | 10.197 | 5.310 | 6.526 |
-| Q5 payments by `order_id` | 81.389 | 2.609 | 1.996 |
-| Q6 inventory product + store | 4.038 | 3.819 | 5.430 |
-| Q7 daily dashboard range | 2.305 | 4.017 | 0.256 |
-| Q8 monthly dashboard filter | 0.569 | 0.379 | 0.097 |
-| Q9 product margin filter | 11.381 | 13.377 | 0.065 |
+| Query | Warm median | Cold median | Index used |
+|-------|------------:|------------:|------------|
+| Q1 full-year sales aggregate | 134.340 | 182.512 | none; 12 pruned partitions sequential scan |
+| Q2 selective `product_sk` | 3.325 | 4.862 | `fact_sales_*_product_sk_idx` |
+| Q3 `order_id` lookup | 3.364 | 4.289 | `fact_sales_*_order_id_idx` |
+| Q4 store + month | 5.099 | 13.695 | `fact_sales_202611_store_sk_order_date_idx` |
+| Q5 payments by `order_id` | 2.768 | 4.437 | `fact_payments_*_order_id_idx` |
+| Q6 inventory product + store | 3.612 | 4.185 | `fact_inventory_snapshot_*_product_sk_store_sk_snapshot_idx` |
+| Q7 daily dashboard range | 0.245 | 0.373 | `mart_sales_daily_store_order_date_idx`; sub-ms noise-level |
+| Q8 monthly dashboard filter | 0.224 | 0.323 | `mart_sales_monthly_store_month_idx`; sub-ms noise-level |
+| Q9 product margin filter | 0.143 | 0.144 | `mart_product_margin_product_month_idx`; sub-ms noise-level |
 
-Raw plans and reproduction commands are in `docs/perf/README.md`. The final
-index set is recorded in ADR 0010.
+Command:
+
+```powershell
+python docs/perf/benchmark.py --warm-runs 5 --cold-runs 3 --output docs/perf/benchmark-results.json
+```
+
+Raw runs, plans, historical single-run values and reproduction commands are in
+`docs/perf/README.md` and `docs/perf/benchmark-results.json`. The retained index
+set is recorded in ADR 0010. BRIN was measured directly and removed by ADR 0011:
+the three BRIN indexes used `2,904 kB` per fact in child storage (see
+`docs/perf/brin-comparison.json`), and no normal Q1-Q9 plan selected one.
 
 ## Python and integration tests
 
-Dataset: 3,000 order lines / 12 months / seed 42 / end date 2026-12-07.
+Dataset: 3,000 order lines / 12 months / seed 42 / end date 2026-12-07. Unit and
+integration tests are selected by marker so CI never collects integration tests
+without a database (or generated data).
 
 ```powershell
-python -m pytest -o addopts="" -q
+python -m pytest -m "not integration" -o addopts="" -q
 ```
 
-Result: `60 passed, 17 skipped`.
+Result: `59 passed, 18 deselected` (unit job; zero skipped).
 
 ```powershell
 python -m pytest -m integration -o addopts="" -q
 ```
 
-Result: `18 passed, 59 deselected`.
+Result: `18 passed, 0 skipped, 59 deselected` against a live PostgreSQL and
+Metabase. The CI integration job fails if any integration test is skipped.
 
 The independent mart suite runs against the generated source files, not the
 warehouse:
@@ -207,6 +222,44 @@ docker exec dh-test-pg psql -U postgres -d dataharbor -P pager=off -c "select co
 | Price outliers | 25 |
 | Negative-quantity lines | 19 |
 | Missing-customer lines | 36 |
+
+## Currency cross-check
+
+Dataset: 3,000 order lines / 12 months / seed 42 / end date 2026-12-07, and the
+1,000,000-line performance dataset.
+
+```powershell
+docker exec dh-test-pg psql -U postgres -d dataharbor -P pager=off -c "select currency_code, count(*) as lines, count(distinct order_id) as orders, round(sum(net_amount),2) as local_amount, round(sum(amount_ars),2) as amount_ars, round(sum(amount_usd),2) as amount_usd, min(fx_rate_to_ars) as min_fx, max(fx_rate_to_ars) as max_fx from core.fact_sales group by currency_code order by currency_code; select round(sum(amount_ars),2) as total_ars, round(sum(amount_ars) filter (where currency_code='USD'),2) as usd_denominated_ars, round(100.0 * sum(amount_ars) filter (where currency_code='USD') / sum(amount_ars),4) as usd_share_pct from core.fact_sales;"
+```
+
+Standard dataset:
+
+| Currency | Lines | Orders | Local amount | `amount_ars` | `amount_usd` | FX range |
+|----------|------:|-------:|-------------:|-------------:|-------------:|---------:|
+| ARS | 2,697 | 1,395 | 166,053,363.87 | 166,053,363.87 | 205,218.93 | 1.0 |
+| USD | 303 | 165 | 11,771.10 | 9,467,711.06 | 11,771.10 | 746.69-862.48 |
+
+- Total `amount_ars`: `175,521,074.93`.
+- USD-denominated revenue converted to ARS: `9,467,711.06` (`5.3941%` of total).
+- Total `amount_usd` is `216,990.03`; it is the USD-equivalent of **all** lines,
+  not only USD-denominated orders.
+- The old mixed-currency total `166,065,134.97` equals ARS local
+  `166,053,363.87` plus USD local `11,771.10`; it is not a valid revenue total.
+- USD-denominated ARS-converted revenue does not exceed the ARS total.
+
+Performance dataset:
+
+| Currency | Lines | Orders | Local amount | `amount_ars` | `amount_usd` | FX range |
+|----------|------:|-------:|-------------:|-------------:|-------------:|---------:|
+| ARS | 900,355 | 466,420 | 62,898,651,192.55 | 62,898,651,192.55 | 93,036,710.26 | 1.0 |
+| USD | 99,645 | 51,854 | 6,600,004.05 | 4,534,060,964.42 | 6,600,004.05 | 517.58-862.48 |
+
+- Total `amount_ars`: `67,432,712,156.97`.
+- USD-denominated revenue converted to ARS: `4,534,060,964.42` (`6.7238%`).
+- The exchange-rate seed contains USD-only monthly observations;
+  `stg_seed__exchange_rates_daily` generates ARS `1.0` rows and forward-fills
+  USD for every calendar day. Its full range is `2020-01-01` to `2029-12-31`,
+  with USD rates from `60.000000` to `1196.430000`.
 
 ## Row counts by layer
 
