@@ -120,7 +120,7 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-      - run: pip install -e ".[dev,generator]"
+      - run: pip install -e ".[dev,generator,orchestration]"
       - name: Initialize database roles and schemas
         env:
           PGHOST: localhost
