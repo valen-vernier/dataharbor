@@ -1,6 +1,6 @@
 # ADR 0010 - Phase 7 measured indexes and mart materialization
 
-- **Status**: accepted
+- **Status**: accepted; BRIN decision superseded by ADR 0011
 - **Date**: 2026-12-08
 
 ## Context
@@ -19,7 +19,9 @@ and built with dbt. The nine benchmark queries are in
 ## Decision
 
 - Keep monthly range partitioning for the three fact tables.
-- Add BRIN indexes on the fact event-date columns.
+- Add BRIN indexes on the fact event-date columns. **Superseded:** ADR 0011
+  measured the BRIN indexes as unused by the benchmark workload and dropped
+  them; no date-only B-tree replacement was kept.
 - Add B-tree indexes on the measured selective fact paths:
   - `fact_sales`: `date_sk`, `customer_sk`, `product_sk`,
     `(store_sk, order_date)`, `order_id`.
@@ -38,25 +40,26 @@ and built with dbt. The nine benchmark queries are in
 
 ## Evidence
 
-Execution times from a single warm-cache run. Q1-Q6 compare no indexes with the
-fact indexes. Q7-Q9 compare no indexes with the mart indexes. Values below
-roughly 2 ms and Q1 are treated as noise or I/O-bound.
+Final medians from `docs/perf/benchmark-results.json`: five warm runs and three
+PostgreSQL-container-restart cold runs. Cold mode does not flush the host OS
+page cache. Historical single-run before/after values are in
+`docs/perf/README.md` for provenance only.
 
-| Query | Before | After | Result |
-|-------|-------:|------:|--------|
-| Q1 full-year sales aggregate | 178.686 ms | 173.469 ms | unchanged |
-| Q2 selective `product_sk` | 145.968 ms | 4.879 ms | ~30x faster |
-| Q3 `order_id` lookup | 137.258 ms | 2.543 ms | ~54x faster |
-| Q4 store + month | 10.197 ms | 5.310 ms | ~2x faster |
-| Q5 payments by `order_id` | 81.389 ms | 2.609 ms | ~31x faster |
-| Q6 inventory product + store | 4.038 ms | 3.819 ms | no material change |
-| Q7 daily dashboard range | 2.305 ms | 0.256 ms | ~9x faster |
-| Q8 monthly dashboard filter | 0.569 ms | 0.097 ms | ~6x faster |
-| Q9 product margin filter | 11.381 ms | 0.065 ms | ~175x faster |
+| Query | Warm median | Cold median | Index |
+|-------|------------:|------------:|-------|
+| Q1 full-year sales aggregate | 134.340 ms | 182.512 ms | none; 12 pruned partitions |
+| Q2 selective `product_sk` | 3.325 ms | 4.862 ms | `fact_sales_*_product_sk_idx` |
+| Q3 `order_id` lookup | 3.364 ms | 4.289 ms | `fact_sales_*_order_id_idx` |
+| Q4 store + month | 5.099 ms | 13.695 ms | `fact_sales_202611_store_sk_order_date_idx` |
+| Q5 payments by `order_id` | 2.768 ms | 4.437 ms | `fact_payments_*_order_id_idx` |
+| Q6 inventory product + store | 3.612 ms | 4.185 ms | `fact_inventory_snapshot_*_product_sk_store_sk_snapshot_idx` |
+| Q7 daily dashboard range | 0.245 ms | 0.373 ms | `mart_sales_daily_store_order_date_idx`; sub-ms noise-level |
+| Q8 monthly dashboard filter | 0.224 ms | 0.323 ms | `mart_sales_monthly_store_month_idx`; sub-ms noise-level |
+| Q9 product margin filter | 0.143 ms | 0.144 ms | `mart_product_margin_product_month_idx`; sub-ms noise-level |
 
-The final post-build run is in `docs/perf/after-mart-indexes.txt`; it confirmed
-the same index plans (bitmap scans for daily and monthly marts, index scan for
-product margin).
+Q1 is I/O-bound and remains a sequential scan. Q7-Q9 are below 1 ms, so their
+absolute values and ratios are noise-level. The final post-build plan capture
+in `docs/perf/after-mart-indexes.txt` shows the same index plans.
 
 Fact index storage on the performance database:
 

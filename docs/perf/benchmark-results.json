@@ -1,0 +1,852 @@
+{
+  "query_file": "docs\\perf\\explain-queries.sql",
+  "database_url": "postgresql://***:***@localhost:55432/dataharbor_perf",
+  "warm_runs": 5,
+  "cold_runs": 3,
+  "cold_definition": "PostgreSQL container restarted before each run; OS cache not flushed",
+  "queries": [
+    {
+      "id": "Q1",
+      "name": "Q1 fact_sales: one year, partition pruning + aggregate",
+      "sql": "SELECT\n    date_trunc('month', order_date) AS month,\n    round(sum(amount_ars), 2) AS revenue_ars\nFROM core.fact_sales\nWHERE order_date >= DATE '2026-01-01' AND order_date < DATE '2027-01-01'\nGROUP BY 1\nORDER BY 1",
+      "warm": {
+        "times_ms": [
+          133.888,
+          144.07,
+          133.968,
+          143.187,
+          134.34
+        ],
+        "median_ms": 134.34,
+        "plan": {
+          "node_types": {
+            "Aggregate": 2,
+            "Gather Merge": 1,
+            "Sort": 1,
+            "Append": 1,
+            "Seq Scan": 12
+          },
+          "indexes": []
+        }
+      },
+      "cold": {
+        "times_ms": [
+          186.407,
+          182.512,
+          170.736
+        ],
+        "median_ms": 182.512,
+        "plan": {
+          "node_types": {
+            "Aggregate": 2,
+            "Gather Merge": 1,
+            "Sort": 1,
+            "Append": 1,
+            "Seq Scan": 12
+          },
+          "indexes": []
+        }
+      }
+    },
+    {
+      "id": "Q2",
+      "name": "Q2 fact_sales: selective product_sk lookup",
+      "sql": "SELECT\n    count(*) AS lines,\n    round(sum(amount_ars), 2) AS revenue_ars\nFROM core.fact_sales\nWHERE product_sk = 202872479643300484",
+      "warm": {
+        "times_ms": [
+          3.604,
+          3.241,
+          3.325,
+          3.38,
+          3.226
+        ],
+        "median_ms": 3.325,
+        "plan": {
+          "node_types": {
+            "Aggregate": 1,
+            "Append": 1,
+            "Seq Scan": 85,
+            "Bitmap Heap Scan": 36,
+            "Bitmap Index Scan": 36
+          },
+          "indexes": [
+            "fact_sales_202401_product_sk_idx",
+            "fact_sales_202402_product_sk_idx",
+            "fact_sales_202403_product_sk_idx",
+            "fact_sales_202404_product_sk_idx",
+            "fact_sales_202405_product_sk_idx",
+            "fact_sales_202406_product_sk_idx",
+            "fact_sales_202407_product_sk_idx",
+            "fact_sales_202408_product_sk_idx",
+            "fact_sales_202409_product_sk_idx",
+            "fact_sales_202410_product_sk_idx",
+            "fact_sales_202411_product_sk_idx",
+            "fact_sales_202412_product_sk_idx",
+            "fact_sales_202501_product_sk_idx",
+            "fact_sales_202502_product_sk_idx",
+            "fact_sales_202503_product_sk_idx",
+            "fact_sales_202504_product_sk_idx",
+            "fact_sales_202505_product_sk_idx",
+            "fact_sales_202506_product_sk_idx",
+            "fact_sales_202507_product_sk_idx",
+            "fact_sales_202508_product_sk_idx",
+            "fact_sales_202509_product_sk_idx",
+            "fact_sales_202510_product_sk_idx",
+            "fact_sales_202511_product_sk_idx",
+            "fact_sales_202512_product_sk_idx",
+            "fact_sales_202601_product_sk_idx",
+            "fact_sales_202602_product_sk_idx",
+            "fact_sales_202603_product_sk_idx",
+            "fact_sales_202604_product_sk_idx",
+            "fact_sales_202605_product_sk_idx",
+            "fact_sales_202606_product_sk_idx",
+            "fact_sales_202607_product_sk_idx",
+            "fact_sales_202608_product_sk_idx",
+            "fact_sales_202609_product_sk_idx",
+            "fact_sales_202610_product_sk_idx",
+            "fact_sales_202611_product_sk_idx",
+            "fact_sales_202612_product_sk_idx"
+          ]
+        }
+      },
+      "cold": {
+        "times_ms": [
+          4.767,
+          5.704,
+          4.862
+        ],
+        "median_ms": 4.862,
+        "plan": {
+          "node_types": {
+            "Aggregate": 1,
+            "Append": 1,
+            "Seq Scan": 85,
+            "Bitmap Heap Scan": 36,
+            "Bitmap Index Scan": 36
+          },
+          "indexes": [
+            "fact_sales_202401_product_sk_idx",
+            "fact_sales_202402_product_sk_idx",
+            "fact_sales_202403_product_sk_idx",
+            "fact_sales_202404_product_sk_idx",
+            "fact_sales_202405_product_sk_idx",
+            "fact_sales_202406_product_sk_idx",
+            "fact_sales_202407_product_sk_idx",
+            "fact_sales_202408_product_sk_idx",
+            "fact_sales_202409_product_sk_idx",
+            "fact_sales_202410_product_sk_idx",
+            "fact_sales_202411_product_sk_idx",
+            "fact_sales_202412_product_sk_idx",
+            "fact_sales_202501_product_sk_idx",
+            "fact_sales_202502_product_sk_idx",
+            "fact_sales_202503_product_sk_idx",
+            "fact_sales_202504_product_sk_idx",
+            "fact_sales_202505_product_sk_idx",
+            "fact_sales_202506_product_sk_idx",
+            "fact_sales_202507_product_sk_idx",
+            "fact_sales_202508_product_sk_idx",
+            "fact_sales_202509_product_sk_idx",
+            "fact_sales_202510_product_sk_idx",
+            "fact_sales_202511_product_sk_idx",
+            "fact_sales_202512_product_sk_idx",
+            "fact_sales_202601_product_sk_idx",
+            "fact_sales_202602_product_sk_idx",
+            "fact_sales_202603_product_sk_idx",
+            "fact_sales_202604_product_sk_idx",
+            "fact_sales_202605_product_sk_idx",
+            "fact_sales_202606_product_sk_idx",
+            "fact_sales_202607_product_sk_idx",
+            "fact_sales_202608_product_sk_idx",
+            "fact_sales_202609_product_sk_idx",
+            "fact_sales_202610_product_sk_idx",
+            "fact_sales_202611_product_sk_idx",
+            "fact_sales_202612_product_sk_idx"
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q3",
+      "name": "Q3 fact_sales: order_id lookup",
+      "sql": "SELECT\n    order_id,\n    count(*) AS lines,\n    round(sum(amount_ars), 2) AS revenue_ars\nFROM core.fact_sales\nWHERE order_id = 'ORD000000035'\nGROUP BY order_id",
+      "warm": {
+        "times_ms": [
+          3.923,
+          3.322,
+          4.094,
+          3.062,
+          3.364
+        ],
+        "median_ms": 3.364,
+        "plan": {
+          "node_types": {
+            "Aggregate": 1,
+            "Append": 1,
+            "Seq Scan": 85,
+            "Index Scan": 36
+          },
+          "indexes": [
+            "fact_sales_202401_order_id_idx",
+            "fact_sales_202402_order_id_idx",
+            "fact_sales_202403_order_id_idx",
+            "fact_sales_202404_order_id_idx",
+            "fact_sales_202405_order_id_idx",
+            "fact_sales_202406_order_id_idx",
+            "fact_sales_202407_order_id_idx",
+            "fact_sales_202408_order_id_idx",
+            "fact_sales_202409_order_id_idx",
+            "fact_sales_202410_order_id_idx",
+            "fact_sales_202411_order_id_idx",
+            "fact_sales_202412_order_id_idx",
+            "fact_sales_202501_order_id_idx",
+            "fact_sales_202502_order_id_idx",
+            "fact_sales_202503_order_id_idx",
+            "fact_sales_202504_order_id_idx",
+            "fact_sales_202505_order_id_idx",
+            "fact_sales_202506_order_id_idx",
+            "fact_sales_202507_order_id_idx",
+            "fact_sales_202508_order_id_idx",
+            "fact_sales_202509_order_id_idx",
+            "fact_sales_202510_order_id_idx",
+            "fact_sales_202511_order_id_idx",
+            "fact_sales_202512_order_id_idx",
+            "fact_sales_202601_order_id_idx",
+            "fact_sales_202602_order_id_idx",
+            "fact_sales_202603_order_id_idx",
+            "fact_sales_202604_order_id_idx",
+            "fact_sales_202605_order_id_idx",
+            "fact_sales_202606_order_id_idx",
+            "fact_sales_202607_order_id_idx",
+            "fact_sales_202608_order_id_idx",
+            "fact_sales_202609_order_id_idx",
+            "fact_sales_202610_order_id_idx",
+            "fact_sales_202611_order_id_idx",
+            "fact_sales_202612_order_id_idx"
+          ]
+        }
+      },
+      "cold": {
+        "times_ms": [
+          4.289,
+          4.909,
+          4.031
+        ],
+        "median_ms": 4.289,
+        "plan": {
+          "node_types": {
+            "Aggregate": 1,
+            "Append": 1,
+            "Seq Scan": 85,
+            "Index Scan": 36
+          },
+          "indexes": [
+            "fact_sales_202401_order_id_idx",
+            "fact_sales_202402_order_id_idx",
+            "fact_sales_202403_order_id_idx",
+            "fact_sales_202404_order_id_idx",
+            "fact_sales_202405_order_id_idx",
+            "fact_sales_202406_order_id_idx",
+            "fact_sales_202407_order_id_idx",
+            "fact_sales_202408_order_id_idx",
+            "fact_sales_202409_order_id_idx",
+            "fact_sales_202410_order_id_idx",
+            "fact_sales_202411_order_id_idx",
+            "fact_sales_202412_order_id_idx",
+            "fact_sales_202501_order_id_idx",
+            "fact_sales_202502_order_id_idx",
+            "fact_sales_202503_order_id_idx",
+            "fact_sales_202504_order_id_idx",
+            "fact_sales_202505_order_id_idx",
+            "fact_sales_202506_order_id_idx",
+            "fact_sales_202507_order_id_idx",
+            "fact_sales_202508_order_id_idx",
+            "fact_sales_202509_order_id_idx",
+            "fact_sales_202510_order_id_idx",
+            "fact_sales_202511_order_id_idx",
+            "fact_sales_202512_order_id_idx",
+            "fact_sales_202601_order_id_idx",
+            "fact_sales_202602_order_id_idx",
+            "fact_sales_202603_order_id_idx",
+            "fact_sales_202604_order_id_idx",
+            "fact_sales_202605_order_id_idx",
+            "fact_sales_202606_order_id_idx",
+            "fact_sales_202607_order_id_idx",
+            "fact_sales_202608_order_id_idx",
+            "fact_sales_202609_order_id_idx",
+            "fact_sales_202610_order_id_idx",
+            "fact_sales_202611_order_id_idx",
+            "fact_sales_202612_order_id_idx"
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q4",
+      "name": "Q4 fact_sales: store + one month",
+      "sql": "SELECT\n    order_date,\n    round(sum(amount_ars), 2) AS revenue_ars\nFROM core.fact_sales\nWHERE\n    store_sk = 578677625874587664\n    AND order_date >= DATE '2026-11-01'\n    AND order_date < DATE '2026-12-01'\nGROUP BY order_date\nORDER BY order_date",
+      "warm": {
+        "times_ms": [
+          5.061,
+          5.121,
+          5.168,
+          5.099,
+          4.982
+        ],
+        "median_ms": 5.099,
+        "plan": {
+          "node_types": {
+            "Sort": 1,
+            "Aggregate": 1,
+            "Bitmap Heap Scan": 1,
+            "Bitmap Index Scan": 1
+          },
+          "indexes": [
+            "fact_sales_202611_store_sk_order_date_idx"
+          ]
+        }
+      },
+      "cold": {
+        "times_ms": [
+          14.843,
+          12.886,
+          13.695
+        ],
+        "median_ms": 13.695,
+        "plan": {
+          "node_types": {
+            "Sort": 1,
+            "Aggregate": 1,
+            "Bitmap Heap Scan": 1,
+            "Bitmap Index Scan": 1
+          },
+          "indexes": [
+            "fact_sales_202611_store_sk_order_date_idx"
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q5",
+      "name": "Q5 fact_payments: order_id lookup",
+      "sql": "SELECT\n    count(*) AS payments,\n    round(sum(amount_ars), 2) AS paid_ars\nFROM core.fact_payments\nWHERE order_id = 'ORD000000035'",
+      "warm": {
+        "times_ms": [
+          2.768,
+          2.859,
+          2.803,
+          2.554,
+          2.671
+        ],
+        "median_ms": 2.768,
+        "plan": {
+          "node_types": {
+            "Aggregate": 1,
+            "Append": 1,
+            "Seq Scan": 85,
+            "Index Scan": 36
+          },
+          "indexes": [
+            "fact_payments_202401_order_id_idx",
+            "fact_payments_202402_order_id_idx",
+            "fact_payments_202403_order_id_idx",
+            "fact_payments_202404_order_id_idx",
+            "fact_payments_202405_order_id_idx",
+            "fact_payments_202406_order_id_idx",
+            "fact_payments_202407_order_id_idx",
+            "fact_payments_202408_order_id_idx",
+            "fact_payments_202409_order_id_idx",
+            "fact_payments_202410_order_id_idx",
+            "fact_payments_202411_order_id_idx",
+            "fact_payments_202412_order_id_idx",
+            "fact_payments_202501_order_id_idx",
+            "fact_payments_202502_order_id_idx",
+            "fact_payments_202503_order_id_idx",
+            "fact_payments_202504_order_id_idx",
+            "fact_payments_202505_order_id_idx",
+            "fact_payments_202506_order_id_idx",
+            "fact_payments_202507_order_id_idx",
+            "fact_payments_202508_order_id_idx",
+            "fact_payments_202509_order_id_idx",
+            "fact_payments_202510_order_id_idx",
+            "fact_payments_202511_order_id_idx",
+            "fact_payments_202512_order_id_idx",
+            "fact_payments_202601_order_id_idx",
+            "fact_payments_202602_order_id_idx",
+            "fact_payments_202603_order_id_idx",
+            "fact_payments_202604_order_id_idx",
+            "fact_payments_202605_order_id_idx",
+            "fact_payments_202606_order_id_idx",
+            "fact_payments_202607_order_id_idx",
+            "fact_payments_202608_order_id_idx",
+            "fact_payments_202609_order_id_idx",
+            "fact_payments_202610_order_id_idx",
+            "fact_payments_202611_order_id_idx",
+            "fact_payments_202612_order_id_idx"
+          ]
+        }
+      },
+      "cold": {
+        "times_ms": [
+          4.437,
+          6.179,
+          4.005
+        ],
+        "median_ms": 4.437,
+        "plan": {
+          "node_types": {
+            "Aggregate": 1,
+            "Append": 1,
+            "Seq Scan": 85,
+            "Index Scan": 36
+          },
+          "indexes": [
+            "fact_payments_202401_order_id_idx",
+            "fact_payments_202402_order_id_idx",
+            "fact_payments_202403_order_id_idx",
+            "fact_payments_202404_order_id_idx",
+            "fact_payments_202405_order_id_idx",
+            "fact_payments_202406_order_id_idx",
+            "fact_payments_202407_order_id_idx",
+            "fact_payments_202408_order_id_idx",
+            "fact_payments_202409_order_id_idx",
+            "fact_payments_202410_order_id_idx",
+            "fact_payments_202411_order_id_idx",
+            "fact_payments_202412_order_id_idx",
+            "fact_payments_202501_order_id_idx",
+            "fact_payments_202502_order_id_idx",
+            "fact_payments_202503_order_id_idx",
+            "fact_payments_202504_order_id_idx",
+            "fact_payments_202505_order_id_idx",
+            "fact_payments_202506_order_id_idx",
+            "fact_payments_202507_order_id_idx",
+            "fact_payments_202508_order_id_idx",
+            "fact_payments_202509_order_id_idx",
+            "fact_payments_202510_order_id_idx",
+            "fact_payments_202511_order_id_idx",
+            "fact_payments_202512_order_id_idx",
+            "fact_payments_202601_order_id_idx",
+            "fact_payments_202602_order_id_idx",
+            "fact_payments_202603_order_id_idx",
+            "fact_payments_202604_order_id_idx",
+            "fact_payments_202605_order_id_idx",
+            "fact_payments_202606_order_id_idx",
+            "fact_payments_202607_order_id_idx",
+            "fact_payments_202608_order_id_idx",
+            "fact_payments_202609_order_id_idx",
+            "fact_payments_202610_order_id_idx",
+            "fact_payments_202611_order_id_idx",
+            "fact_payments_202612_order_id_idx"
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q6",
+      "name": "Q6 fact_inventory_snapshot: product + store latest",
+      "sql": "SELECT\n    snapshot_date,\n    quantity_on_hand,\n    inventory_value\nFROM core.fact_inventory_snapshot\nWHERE product_sk = 155716119501020455 AND store_sk = 416221417832341740\nORDER BY snapshot_date DESC\nLIMIT 1",
+      "warm": {
+        "times_ms": [
+          3.381,
+          3.666,
+          4.192,
+          3.347,
+          3.612
+        ],
+        "median_ms": 3.612,
+        "plan": {
+          "node_types": {
+            "Limit": 1,
+            "Merge Append": 1,
+            "Index Scan": 121
+          },
+          "indexes": [
+            "fact_inventory_snapshot_20200_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20200_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20200_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20200_product_sk_store_sk_snapshot_idx3",
+            "fact_inventory_snapshot_20200_product_sk_store_sk_snapshot_idx4",
+            "fact_inventory_snapshot_20200_product_sk_store_sk_snapshot_idx5",
+            "fact_inventory_snapshot_20200_product_sk_store_sk_snapshot_idx6",
+            "fact_inventory_snapshot_20200_product_sk_store_sk_snapshot_idx7",
+            "fact_inventory_snapshot_20200_product_sk_store_sk_snapshot_idx8",
+            "fact_inventory_snapshot_20201_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20201_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20201_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20210_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20210_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20210_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20210_product_sk_store_sk_snapshot_idx3",
+            "fact_inventory_snapshot_20210_product_sk_store_sk_snapshot_idx4",
+            "fact_inventory_snapshot_20210_product_sk_store_sk_snapshot_idx5",
+            "fact_inventory_snapshot_20210_product_sk_store_sk_snapshot_idx6",
+            "fact_inventory_snapshot_20210_product_sk_store_sk_snapshot_idx7",
+            "fact_inventory_snapshot_20210_product_sk_store_sk_snapshot_idx8",
+            "fact_inventory_snapshot_20211_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20211_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20211_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20220_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20220_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20220_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20220_product_sk_store_sk_snapshot_idx3",
+            "fact_inventory_snapshot_20220_product_sk_store_sk_snapshot_idx4",
+            "fact_inventory_snapshot_20220_product_sk_store_sk_snapshot_idx5",
+            "fact_inventory_snapshot_20220_product_sk_store_sk_snapshot_idx6",
+            "fact_inventory_snapshot_20220_product_sk_store_sk_snapshot_idx7",
+            "fact_inventory_snapshot_20220_product_sk_store_sk_snapshot_idx8",
+            "fact_inventory_snapshot_20221_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20221_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20221_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20230_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20230_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20230_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20230_product_sk_store_sk_snapshot_idx3",
+            "fact_inventory_snapshot_20230_product_sk_store_sk_snapshot_idx4",
+            "fact_inventory_snapshot_20230_product_sk_store_sk_snapshot_idx5",
+            "fact_inventory_snapshot_20230_product_sk_store_sk_snapshot_idx6",
+            "fact_inventory_snapshot_20230_product_sk_store_sk_snapshot_idx7",
+            "fact_inventory_snapshot_20230_product_sk_store_sk_snapshot_idx8",
+            "fact_inventory_snapshot_20231_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20231_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20231_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20240_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20240_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20240_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20240_product_sk_store_sk_snapshot_idx3",
+            "fact_inventory_snapshot_20240_product_sk_store_sk_snapshot_idx4",
+            "fact_inventory_snapshot_20240_product_sk_store_sk_snapshot_idx5",
+            "fact_inventory_snapshot_20240_product_sk_store_sk_snapshot_idx6",
+            "fact_inventory_snapshot_20240_product_sk_store_sk_snapshot_idx7",
+            "fact_inventory_snapshot_20240_product_sk_store_sk_snapshot_idx8",
+            "fact_inventory_snapshot_20241_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20241_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20241_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20250_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20250_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20250_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20250_product_sk_store_sk_snapshot_idx3",
+            "fact_inventory_snapshot_20250_product_sk_store_sk_snapshot_idx4",
+            "fact_inventory_snapshot_20250_product_sk_store_sk_snapshot_idx5",
+            "fact_inventory_snapshot_20250_product_sk_store_sk_snapshot_idx6",
+            "fact_inventory_snapshot_20250_product_sk_store_sk_snapshot_idx7",
+            "fact_inventory_snapshot_20250_product_sk_store_sk_snapshot_idx8",
+            "fact_inventory_snapshot_20251_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20251_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20251_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20260_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20260_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20260_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20260_product_sk_store_sk_snapshot_idx3",
+            "fact_inventory_snapshot_20260_product_sk_store_sk_snapshot_idx4",
+            "fact_inventory_snapshot_20260_product_sk_store_sk_snapshot_idx5",
+            "fact_inventory_snapshot_20260_product_sk_store_sk_snapshot_idx6",
+            "fact_inventory_snapshot_20260_product_sk_store_sk_snapshot_idx7",
+            "fact_inventory_snapshot_20260_product_sk_store_sk_snapshot_idx8",
+            "fact_inventory_snapshot_20261_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20261_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20261_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20270_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20270_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20270_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20270_product_sk_store_sk_snapshot_idx3",
+            "fact_inventory_snapshot_20270_product_sk_store_sk_snapshot_idx4",
+            "fact_inventory_snapshot_20270_product_sk_store_sk_snapshot_idx5",
+            "fact_inventory_snapshot_20270_product_sk_store_sk_snapshot_idx6",
+            "fact_inventory_snapshot_20270_product_sk_store_sk_snapshot_idx7",
+            "fact_inventory_snapshot_20270_product_sk_store_sk_snapshot_idx8",
+            "fact_inventory_snapshot_20271_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20271_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20271_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20280_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20280_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20280_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20280_product_sk_store_sk_snapshot_idx3",
+            "fact_inventory_snapshot_20280_product_sk_store_sk_snapshot_idx4",
+            "fact_inventory_snapshot_20280_product_sk_store_sk_snapshot_idx5",
+            "fact_inventory_snapshot_20280_product_sk_store_sk_snapshot_idx6",
+            "fact_inventory_snapshot_20280_product_sk_store_sk_snapshot_idx7",
+            "fact_inventory_snapshot_20280_product_sk_store_sk_snapshot_idx8",
+            "fact_inventory_snapshot_20281_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20281_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20281_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20290_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20290_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20290_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20290_product_sk_store_sk_snapshot_idx3",
+            "fact_inventory_snapshot_20290_product_sk_store_sk_snapshot_idx4",
+            "fact_inventory_snapshot_20290_product_sk_store_sk_snapshot_idx5",
+            "fact_inventory_snapshot_20290_product_sk_store_sk_snapshot_idx6",
+            "fact_inventory_snapshot_20290_product_sk_store_sk_snapshot_idx7",
+            "fact_inventory_snapshot_20290_product_sk_store_sk_snapshot_idx8",
+            "fact_inventory_snapshot_20291_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20291_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20291_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_defau_product_sk_store_sk_snapshot__idx"
+          ]
+        }
+      },
+      "cold": {
+        "times_ms": [
+          4.185,
+          4.616,
+          3.759
+        ],
+        "median_ms": 4.185,
+        "plan": {
+          "node_types": {
+            "Limit": 1,
+            "Merge Append": 1,
+            "Index Scan": 121
+          },
+          "indexes": [
+            "fact_inventory_snapshot_20200_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20200_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20200_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20200_product_sk_store_sk_snapshot_idx3",
+            "fact_inventory_snapshot_20200_product_sk_store_sk_snapshot_idx4",
+            "fact_inventory_snapshot_20200_product_sk_store_sk_snapshot_idx5",
+            "fact_inventory_snapshot_20200_product_sk_store_sk_snapshot_idx6",
+            "fact_inventory_snapshot_20200_product_sk_store_sk_snapshot_idx7",
+            "fact_inventory_snapshot_20200_product_sk_store_sk_snapshot_idx8",
+            "fact_inventory_snapshot_20201_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20201_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20201_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20210_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20210_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20210_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20210_product_sk_store_sk_snapshot_idx3",
+            "fact_inventory_snapshot_20210_product_sk_store_sk_snapshot_idx4",
+            "fact_inventory_snapshot_20210_product_sk_store_sk_snapshot_idx5",
+            "fact_inventory_snapshot_20210_product_sk_store_sk_snapshot_idx6",
+            "fact_inventory_snapshot_20210_product_sk_store_sk_snapshot_idx7",
+            "fact_inventory_snapshot_20210_product_sk_store_sk_snapshot_idx8",
+            "fact_inventory_snapshot_20211_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20211_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20211_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20220_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20220_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20220_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20220_product_sk_store_sk_snapshot_idx3",
+            "fact_inventory_snapshot_20220_product_sk_store_sk_snapshot_idx4",
+            "fact_inventory_snapshot_20220_product_sk_store_sk_snapshot_idx5",
+            "fact_inventory_snapshot_20220_product_sk_store_sk_snapshot_idx6",
+            "fact_inventory_snapshot_20220_product_sk_store_sk_snapshot_idx7",
+            "fact_inventory_snapshot_20220_product_sk_store_sk_snapshot_idx8",
+            "fact_inventory_snapshot_20221_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20221_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20221_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20230_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20230_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20230_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20230_product_sk_store_sk_snapshot_idx3",
+            "fact_inventory_snapshot_20230_product_sk_store_sk_snapshot_idx4",
+            "fact_inventory_snapshot_20230_product_sk_store_sk_snapshot_idx5",
+            "fact_inventory_snapshot_20230_product_sk_store_sk_snapshot_idx6",
+            "fact_inventory_snapshot_20230_product_sk_store_sk_snapshot_idx7",
+            "fact_inventory_snapshot_20230_product_sk_store_sk_snapshot_idx8",
+            "fact_inventory_snapshot_20231_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20231_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20231_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20240_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20240_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20240_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20240_product_sk_store_sk_snapshot_idx3",
+            "fact_inventory_snapshot_20240_product_sk_store_sk_snapshot_idx4",
+            "fact_inventory_snapshot_20240_product_sk_store_sk_snapshot_idx5",
+            "fact_inventory_snapshot_20240_product_sk_store_sk_snapshot_idx6",
+            "fact_inventory_snapshot_20240_product_sk_store_sk_snapshot_idx7",
+            "fact_inventory_snapshot_20240_product_sk_store_sk_snapshot_idx8",
+            "fact_inventory_snapshot_20241_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20241_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20241_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20250_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20250_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20250_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20250_product_sk_store_sk_snapshot_idx3",
+            "fact_inventory_snapshot_20250_product_sk_store_sk_snapshot_idx4",
+            "fact_inventory_snapshot_20250_product_sk_store_sk_snapshot_idx5",
+            "fact_inventory_snapshot_20250_product_sk_store_sk_snapshot_idx6",
+            "fact_inventory_snapshot_20250_product_sk_store_sk_snapshot_idx7",
+            "fact_inventory_snapshot_20250_product_sk_store_sk_snapshot_idx8",
+            "fact_inventory_snapshot_20251_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20251_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20251_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20260_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20260_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20260_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20260_product_sk_store_sk_snapshot_idx3",
+            "fact_inventory_snapshot_20260_product_sk_store_sk_snapshot_idx4",
+            "fact_inventory_snapshot_20260_product_sk_store_sk_snapshot_idx5",
+            "fact_inventory_snapshot_20260_product_sk_store_sk_snapshot_idx6",
+            "fact_inventory_snapshot_20260_product_sk_store_sk_snapshot_idx7",
+            "fact_inventory_snapshot_20260_product_sk_store_sk_snapshot_idx8",
+            "fact_inventory_snapshot_20261_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20261_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20261_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20270_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20270_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20270_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20270_product_sk_store_sk_snapshot_idx3",
+            "fact_inventory_snapshot_20270_product_sk_store_sk_snapshot_idx4",
+            "fact_inventory_snapshot_20270_product_sk_store_sk_snapshot_idx5",
+            "fact_inventory_snapshot_20270_product_sk_store_sk_snapshot_idx6",
+            "fact_inventory_snapshot_20270_product_sk_store_sk_snapshot_idx7",
+            "fact_inventory_snapshot_20270_product_sk_store_sk_snapshot_idx8",
+            "fact_inventory_snapshot_20271_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20271_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20271_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20280_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20280_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20280_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20280_product_sk_store_sk_snapshot_idx3",
+            "fact_inventory_snapshot_20280_product_sk_store_sk_snapshot_idx4",
+            "fact_inventory_snapshot_20280_product_sk_store_sk_snapshot_idx5",
+            "fact_inventory_snapshot_20280_product_sk_store_sk_snapshot_idx6",
+            "fact_inventory_snapshot_20280_product_sk_store_sk_snapshot_idx7",
+            "fact_inventory_snapshot_20280_product_sk_store_sk_snapshot_idx8",
+            "fact_inventory_snapshot_20281_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20281_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20281_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20290_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20290_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20290_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_20290_product_sk_store_sk_snapshot_idx3",
+            "fact_inventory_snapshot_20290_product_sk_store_sk_snapshot_idx4",
+            "fact_inventory_snapshot_20290_product_sk_store_sk_snapshot_idx5",
+            "fact_inventory_snapshot_20290_product_sk_store_sk_snapshot_idx6",
+            "fact_inventory_snapshot_20290_product_sk_store_sk_snapshot_idx7",
+            "fact_inventory_snapshot_20290_product_sk_store_sk_snapshot_idx8",
+            "fact_inventory_snapshot_20291_product_sk_store_sk_snapshot__idx",
+            "fact_inventory_snapshot_20291_product_sk_store_sk_snapshot_idx1",
+            "fact_inventory_snapshot_20291_product_sk_store_sk_snapshot_idx2",
+            "fact_inventory_snapshot_defau_product_sk_store_sk_snapshot__idx"
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q7",
+      "name": "Q7 mart_sales_daily: store + one month dashboard range",
+      "sql": "SELECT *\nFROM marts.mart_sales_daily\nWHERE store_id = 'ST001'\n    AND order_date >= DATE '2026-11-01'\n    AND order_date < DATE '2026-12-01'\nORDER BY order_date",
+      "warm": {
+        "times_ms": [
+          0.225,
+          0.308,
+          0.215,
+          0.245,
+          0.257
+        ],
+        "median_ms": 0.245,
+        "plan": {
+          "node_types": {
+            "Sort": 1,
+            "Bitmap Heap Scan": 1,
+            "Bitmap Index Scan": 1
+          },
+          "indexes": [
+            "mart_sales_daily_store_order_date_idx"
+          ]
+        }
+      },
+      "cold": {
+        "times_ms": [
+          0.371,
+          0.388,
+          0.373
+        ],
+        "median_ms": 0.373,
+        "plan": {
+          "node_types": {
+            "Sort": 1,
+            "Bitmap Heap Scan": 1,
+            "Bitmap Index Scan": 1
+          },
+          "indexes": [
+            "mart_sales_daily_store_order_date_idx"
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q8",
+      "name": "Q8 mart_sales_monthly: store + year dashboard filter",
+      "sql": "SELECT *\nFROM marts.mart_sales_monthly\nWHERE store_id = 'ST001' AND month_yyyymm >= '2026-01' AND month_yyyymm <= '2026-12'\nORDER BY month_sort",
+      "warm": {
+        "times_ms": [
+          0.195,
+          0.252,
+          0.201,
+          0.224,
+          0.224
+        ],
+        "median_ms": 0.224,
+        "plan": {
+          "node_types": {
+            "Sort": 1,
+            "Bitmap Heap Scan": 1,
+            "Bitmap Index Scan": 1
+          },
+          "indexes": [
+            "mart_sales_monthly_store_month_idx"
+          ]
+        }
+      },
+      "cold": {
+        "times_ms": [
+          0.351,
+          0.32,
+          0.323
+        ],
+        "median_ms": 0.323,
+        "plan": {
+          "node_types": {
+            "Sort": 1,
+            "Bitmap Heap Scan": 1,
+            "Bitmap Index Scan": 1
+          },
+          "indexes": [
+            "mart_sales_monthly_store_month_idx"
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q9",
+      "name": "Q9 mart_product_margin: product dashboard filter",
+      "sql": "SELECT *\nFROM marts.mart_product_margin\nWHERE product_id = 'PROD0470' AND month_yyyymm >= '2026-01'\nORDER BY month_yyyymm",
+      "warm": {
+        "times_ms": [
+          0.165,
+          0.145,
+          0.11,
+          0.143,
+          0.124
+        ],
+        "median_ms": 0.143,
+        "plan": {
+          "node_types": {
+            "Index Scan": 1
+          },
+          "indexes": [
+            "mart_product_margin_product_month_idx"
+          ]
+        }
+      },
+      "cold": {
+        "times_ms": [
+          0.199,
+          0.138,
+          0.144
+        ],
+        "median_ms": 0.144,
+        "plan": {
+          "node_types": {
+            "Index Scan": 1
+          },
+          "indexes": [
+            "mart_product_margin_product_month_idx"
+          ]
+        }
+      }
+    }
+  ]
+}

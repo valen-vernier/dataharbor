@@ -133,8 +133,6 @@
     {% do run_query("CREATE TABLE IF NOT EXISTS " ~ core ~ ".fact_inventory_snapshot_default PARTITION OF " ~ core ~ ".fact_inventory_snapshot DEFAULT") %}
 
     {% set create_indexes %}
-        CREATE INDEX IF NOT EXISTS fact_sales_order_date_brin
-            ON {{ core }}.fact_sales USING brin (order_date);
         CREATE INDEX IF NOT EXISTS fact_sales_date_sk_idx
             ON {{ core }}.fact_sales (date_sk);
         CREATE INDEX IF NOT EXISTS fact_sales_customer_sk_idx
@@ -146,8 +144,6 @@
         CREATE INDEX IF NOT EXISTS fact_sales_order_id_idx
             ON {{ core }}.fact_sales (order_id);
 
-        CREATE INDEX IF NOT EXISTS fact_payments_payment_date_brin
-            ON {{ core }}.fact_payments USING brin (payment_date);
         CREATE INDEX IF NOT EXISTS fact_payments_date_sk_idx
             ON {{ core }}.fact_payments (date_sk);
         CREATE INDEX IF NOT EXISTS fact_payments_customer_sk_idx
@@ -155,8 +151,6 @@
         CREATE INDEX IF NOT EXISTS fact_payments_order_id_idx
             ON {{ core }}.fact_payments (order_id);
 
-        CREATE INDEX IF NOT EXISTS fact_inventory_snapshot_date_brin
-            ON {{ core }}.fact_inventory_snapshot USING brin (snapshot_date);
         CREATE INDEX IF NOT EXISTS fact_inventory_snapshot_date_sk_idx
             ON {{ core }}.fact_inventory_snapshot (date_sk);
         CREATE INDEX IF NOT EXISTS fact_inventory_snapshot_product_store_idx

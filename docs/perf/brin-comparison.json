@@ -1,0 +1,74 @@
+{
+  "window": "2026-01-01 to 2026-02-01",
+  "runs": 5,
+  "settings": {
+    "enable_partition_pruning": "off",
+    "max_parallel_workers_per_gather": 0,
+    "jit": "off"
+  },
+  "facts": [
+    {
+      "fact": "fact_sales",
+      "brin_median_ms": 18.033,
+      "brin_times_ms": [
+        18.009,
+        18.033,
+        17.863,
+        18.84,
+        19.239
+      ],
+      "btree_median_ms": 17.457,
+      "btree_times_ms": [
+        17.334,
+        17.819,
+        16.997,
+        17.457,
+        17.528
+      ],
+      "brin_child_indexes": 121,
+      "brin_child_bytes": 2973696
+    },
+    {
+      "fact": "fact_payments",
+      "brin_median_ms": 69.351,
+      "brin_times_ms": [
+        70.603,
+        68.761,
+        69.37,
+        69.351,
+        68.454
+      ],
+      "btree_median_ms": 9.537,
+      "btree_times_ms": [
+        9.404,
+        9.8,
+        9.537,
+        9.489,
+        9.923
+      ],
+      "brin_child_indexes": 121,
+      "brin_child_bytes": 2973696
+    },
+    {
+      "fact": "fact_inventory_snapshot",
+      "brin_median_ms": 3.095,
+      "brin_times_ms": [
+        2.964,
+        3.044,
+        3.104,
+        3.095,
+        3.383
+      ],
+      "btree_median_ms": 1.34,
+      "btree_times_ms": [
+        1.34,
+        1.335,
+        1.443,
+        1.34,
+        1.418
+      ],
+      "brin_child_indexes": 121,
+      "brin_child_bytes": 2973696
+    }
+  ]
+}

@@ -100,7 +100,7 @@ python -m dbt.cli.main run-operation create_fact_tables --profiles-dir .
 python -m dbt.cli.main build --profiles-dir .
 ```
 
-The final performance build passed `PASS=167 WARN=0 ERROR=0 SKIP=0 TOTAL=167`.
+The final performance build passed `PASS=168 WARN=0 ERROR=0 SKIP=0 TOTAL=168`.
 The fact tables held 1,000,000 sales lines, 621,042 payments and 21,600
 inventory snapshots. The marts held 12,864 daily rows, 432 monthly rows and
 28,800 product-margin rows.
@@ -109,12 +109,16 @@ inventory snapshots. The marts held 12,864 daily rows, 432 monthly rows and
 
 Fact indexes are created by `dbt/macros/create_fact_tables.sql`:
 
-- `fact_sales`: BRIN(`order_date`); B-tree `date_sk`, `customer_sk`,
-  `product_sk`, (`store_sk`, `order_date`), `order_id`.
-- `fact_payments`: BRIN(`payment_date`); B-tree `date_sk`, `customer_sk`,
-  `order_id`.
-- `fact_inventory_snapshot`: BRIN(`snapshot_date`); B-tree `date_sk`,
+- `fact_sales`: B-tree `date_sk`, `customer_sk`, `product_sk`,
+  (`store_sk`, `order_date`), `order_id`.
+- `fact_payments`: B-tree `date_sk`, `customer_sk`, `order_id`.
+- `fact_inventory_snapshot`: B-tree `date_sk`,
   (`product_sk`, `store_sk`, `snapshot_date`).
+
+There are no date-only fact indexes. Monthly partition pruning already selects
+the relevant children, so a date-only index inside those children has no useful
+selectivity. ADR 0011 records the direct BRIN-versus-B-tree measurement and the
+decision to drop the original BRIN indexes.
 
 Mart hot-path indexes are created through dbt `post_hook`:
 
@@ -129,21 +133,26 @@ and then lose the index when dbt drops the backup.
 
 ## Reproduction of the measurements
 
+The exact nine queries are in `docs/perf/explain-queries.sql`. The benchmark
+script reads that file, runs each query once to warm it, then records five warm
+executions. Cold mode restarts the PostgreSQL container before each of three
+measured executions. A container restart clears PostgreSQL shared buffers and
+the process cache; it does **not** flush the host OS page cache.
+
 ```powershell
-cmd /c "docker exec -i dh-test-pg psql -U postgres -d dataharbor_perf -P pager=off -v ON_ERROR_STOP=1 < docs\perf\explain-queries.sql > docs\perf\before-indexes.txt"
+python docs/perf/benchmark.py --warm-runs 5 --cold-runs 3 --output docs/perf/benchmark-results.json
 ```
 
-Create the fact indexes, run `ANALYZE`, and repeat:
+The JSON evidence contains every run, the median, the node types, and the exact
+index names selected by the planner.
+
+The earlier single-run plan captures are reproducible with:
 
 ```powershell
+cmd /c "docker exec -i dh-test-pg psql -U postgres -d dataharbor_perf -P pager=off -v ON_ERROR_STOP=1 < docs\perf\explain-queries.sql > docs\perf\before-indexes.txt"
 python -m dbt.cli.main run-operation create_fact_tables --profiles-dir .
 docker exec dh-test-pg psql -U postgres -d dataharbor_perf -c "analyze core.fact_sales; analyze core.fact_payments; analyze core.fact_inventory_snapshot;"
 cmd /c "docker exec -i dh-test-pg psql -U postgres -d dataharbor_perf -P pager=off -v ON_ERROR_STOP=1 < docs\perf\explain-queries.sql > docs\perf\after-indexes.txt"
-```
-
-Build the marts with the post-hook indexes, run `ANALYZE`, and repeat again:
-
-```powershell
 python -m dbt.cli.main build --profiles-dir .
 docker exec dh-test-pg psql -U postgres -d dataharbor_perf -c "analyze marts.mart_sales_daily; analyze marts.mart_sales_monthly; analyze marts.mart_product_margin;"
 cmd /c "docker exec -i dh-test-pg psql -U postgres -d dataharbor_perf -P pager=off -v ON_ERROR_STOP=1 < docs\perf\explain-queries.sql > docs\perf\after-mart-indexes.txt"
@@ -151,46 +160,91 @@ cmd /c "docker exec -i dh-test-pg psql -U postgres -d dataharbor_perf -P pager=o
 
 ## Results
 
-Times are milliseconds from `Execution Time` in the raw plans. This is one
-warm-cache run, not a load test.
+Final medians use five warm runs and three database-process-cold runs from
+`benchmark-results.json`. Times are milliseconds from `Execution Time`.
 
-| Query | Before | After fact indexes | After mart indexes |
-|-------|-------:|-------------------:|-------------------:|
-| Q1 full-year sales aggregate | 178.686 | 173.469 | 169.574 |
-| Q2 selective `product_sk` | 145.968 | 4.879 | 5.477 |
-| Q3 `order_id` lookup | 137.258 | 2.543 | 3.877 |
-| Q4 store + month | 10.197 | 5.310 | 6.526 |
-| Q5 payments by `order_id` | 81.389 | 2.609 | 1.996 |
-| Q6 inventory product + store | 4.038 | 3.819 | 5.430 |
-| Q7 daily dashboard range | 2.305 | 4.017 | 0.256 |
-| Q8 monthly dashboard filter | 0.569 | 0.379 | 0.097 |
-| Q9 product margin filter | 11.381 | 13.377 | 0.065 |
+| Query | Warm median | Cold median | Plan and index |
+|-------|------------:|------------:|----------------|
+| Q1 full-year sales aggregate | 134.340 | 182.512 | `Seq Scan` over 12 pruned partitions; no index |
+| Q2 selective `product_sk` | 3.325 | 4.862 | bitmap index scan on per-partition `fact_sales_*_product_sk_idx` |
+| Q3 `order_id` lookup | 3.364 | 4.289 | index scan on per-partition `fact_sales_*_order_id_idx` |
+| Q4 store + month | 5.099 | 13.695 | bitmap index scan on `fact_sales_202611_store_sk_order_date_idx` |
+| Q5 payments by `order_id` | 2.768 | 4.437 | index scan on per-partition `fact_payments_*_order_id_idx` |
+| Q6 inventory product + store | 3.612 | 4.185 | index scan on `fact_inventory_snapshot_*_product_sk_store_sk_snapshot_idx` |
+| Q7 daily dashboard range | 0.245 | 0.373 | bitmap index scan on `mart_sales_daily_store_order_date_idx`; sub-millisecond noise-level |
+| Q8 monthly dashboard filter | 0.224 | 0.323 | bitmap index scan on `mart_sales_monthly_store_month_idx`; sub-millisecond noise-level |
+| Q9 product margin filter | 0.143 | 0.144 | index scan on `mart_product_margin_product_month_idx`; sub-millisecond noise-level |
 
 Interpretation:
 
-- Q1 reads most of a year and remains a sequential scan; indexes do not help.
-- Q2, Q3 and Q5 switch from scanning all 121 partitions to index/bitmap scans;
-  the gains are roughly 27x to 54x.
-- Q4 uses `(store_sk, order_date)`; the gain is around 2x and the run-to-run
-  variance is noticeable.
-- Q6 was already fast; the index does not materially improve it.
-- Q7-Q9 become index-backed dashboard queries. Q9 drops from about 11 ms to
-  below 0.1 ms.
-- Q7's 4.017 ms "after fact" value is noise from an unindexed mart scan; the
-  final indexed run is 0.256 ms.
+- Q1 reads a full year and remains a sequential scan. Indexes do not help.
+- Q2, Q3 and Q5 skip the partitions with no matching rows and use selective
+  indexes; these are the largest reliable improvements.
+- Q4 uses the composite `(store_sk, order_date)` index. Its cold/warm gap is
+  larger than the other selective queries.
+- Q6 was already fast; the product/store/date index keeps it in the low
+  milliseconds but does not produce a dramatic gain.
+- Q7-Q9 are index-backed. Their absolute values are below 1 ms, so treat
+  ratios and sub-millisecond differences as noise-level rather than precise
+  speedups.
+
+Historical single-run values are kept for provenance only; they are not the
+decision basis and should not be compared as if they were paired medians:
+
+| Query | Before indexes | After fact indexes | After mart indexes |
+|-------|---------------:|-------------------:|-------------------:|
+| Q1 | 178.686 | 173.469 | 169.574 |
+| Q2 | 145.968 | 4.879 | 5.477 |
+| Q3 | 137.258 | 2.543 | 3.877 |
+| Q4 | 10.197 | 5.310 | 6.526 |
+| Q5 | 81.389 | 2.609 | 1.996 |
+| Q6 | 4.038 | 3.819 | 5.430 |
+| Q7 | 2.305 | 4.017 | 0.256 |
+| Q8 | 0.569 | 0.379 | 0.097 |
+| Q9 | 11.381 | 13.377 | 0.065 |
+
+## BRIN measurement
+
+The original BRIN indexes were compared with temporary date-only B-tree indexes
+on `2026-01-01` to `2026-02-01`, with five warm runs, partition pruning off and
+parallel query off. The artificial pruning-off setting isolates the index
+behaviour that normal pruning hides. Reproduce with:
+
+```powershell
+python docs/perf/brin_comparison.py --runs 5 --output docs/perf/brin-comparison.json
+```
+
+| Fact | BRIN median | Date B-tree median | Normal target plan |
+|------|------------:|-------------------:|--------------------|
+| `fact_sales` | 18.033 ms | 17.457 ms | Q1 sequential scan; Q4 composite index |
+| `fact_payments` | 69.351 ms | 9.537 ms | Q5 `order_id` index |
+| `fact_inventory_snapshot` | 3.095 ms | 1.340 ms | Q6 product/store/date index |
+
+Each BRIN parent is `0 bytes`; its 121 children total `2,904 kB` per fact, or
+`8,712 kB` for all three. No normal Q1-Q9 plan selected a BRIN index. The
+temporary B-tree indexes were dropped after the comparison, and the BRIN
+indexes were dropped by ADR 0011.
 
 ## Raw evidence
 
-- `before-indexes.txt` - no fact or mart indexes.
-- `after-indexes.txt` - fact indexes only.
-- `after-mart-indexes.txt` - fact and mart indexes, captured after the final
-  full dbt build.
+- `before-indexes.txt` - historical single-run plans with no fact or mart
+  indexes.
+- `after-indexes.txt` - historical single-run plans with fact indexes only.
+- `after-mart-indexes.txt` - historical single-run plans with fact and mart
+  indexes.
+- `benchmark-results.json` - final multi-run warm/cold evidence with plans and
+  index names.
+- `benchmark.py` - reproducible benchmark runner.
+- `brin-comparison.json` - BRIN-versus-B-tree per-run medians and child sizes.
+- `brin_comparison.py` - reproducible BRIN comparison runner.
 - `explain-queries.sql` - the exact nine queries.
 
 ## Caveats
 
-- Local Docker PostgreSQL 16, single client, warm cache.
-- No concurrent dashboard load, no multi-tenant contention, no network or BI
-  rendering time.
-- Results are specific to this 1M-line dataset and PostgreSQL planner. Re-run
-  the commands after changing the generator, ingestion, models or index set.
+- Local Docker PostgreSQL 16, single client. No concurrent dashboard load, no
+  multi-tenant contention, no network or BI rendering time.
+- Cold means the PostgreSQL container was restarted before each measured run;
+  the host OS page cache was not flushed.
+- The dataset and index comparison are specific to this 1M-line generator and
+  PostgreSQL planner. Re-run the benchmark after changing the generator,
+  ingestion, models, partitioning or index set.

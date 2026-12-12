@@ -1,6 +1,6 @@
-# ADR 0003 — Monthly partitions, BRIN on dates, composite FKs
+# ADR 0003 - Monthly partitions, date-index decision, composite FKs
 
-- **Status**: accepted; exact measured index set updated by ADR 0010
+- **Status**: accepted; measured index set updated by ADR 0010; BRIN decision superseded by ADR 0011
 - **Date**: 2026-01
 
 ## Context
@@ -15,9 +15,9 @@ fast as history accumulates without hand-tuning every query.
 - **Range partition facts by month** on their event date (`order_date`,
   `payment_date`, `snapshot_date`). A `PARTITION BY RANGE` parent with monthly
   children keeps index maintenance, `VACUUM` and retention cheap.
-- **BRIN indexes** on the monotonic date columns. BRIN is tiny and effective
-  for append-only, time-ordered data; it avoids the write cost of a large
-  B-tree on a column that is already clustered by ingestion order.
+- **Date indexes**: BRIN was initially proposed for the monotonic date columns,
+  but ADR 0011 measured it as unused after monthly partition pruning and
+  dropped it. No date-only B-tree replacement was added.
 - **Composite B-tree indexes** on the fact paths that marts actually filter or
   join on (for example `(store_sk, order_date)`).
 - Heavy marts are **dbt tables**, rebuilt by dbt. They are materialized in the
@@ -27,7 +27,7 @@ fast as history accumulates without hand-tuning every query.
 Every index must be justified in this ADR and measured. Phase 7 records
 `EXPLAIN (ANALYZE, BUFFERS)` before/after in `docs/PROJECT_FACTS.md`. Indexes
 that do not show a benefit are removed; we do not keep decorative indexes.
-The final index set and measured results are in ADR 0010 and
+The final index set and measured results are in ADR 0010, ADR 0011 and
 `docs/perf/README.md`.
 
 ## Consequences

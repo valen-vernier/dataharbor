@@ -74,10 +74,11 @@ by a reproducible command.
 - PostgreSQL 16.
 - Fact tables are **range-partitioned by month** on their event date. A
   partition per month keeps `VACUUM`, index maintenance and retention cheap.
-- **BRIN indexes** on monotonic date columns (cheap, tiny, ideal for
-  append-only time series). **B-tree indexes** on the measured selective fact
-  paths: `product_sk`, `order_id`, store plus date, and the inventory
-  product/store/date lookup.
+- Monthly partition pruning handles date ranges, so there are no date-only
+  fact indexes. **B-tree indexes** cover the measured selective fact paths:
+  `product_sk`, `order_id`, store plus date, and the inventory
+  product/store/date lookup. ADR 0011 records why the original BRIN proposals
+  were dropped.
 - Mart models are **dbt tables**, rebuilt by dbt; they are materialized in the
   dbt sense, not PostgreSQL `MATERIALIZED VIEW`s. The dashboard hot paths have
   post-hook indexes on `mart_sales_daily (store_id, order_date)`,
@@ -155,7 +156,7 @@ Each significant decision has an ADR in `docs/adr/`:
 
 - `0001-postgres-schema-multi-tenancy` → see 0002.
 - `0002-multi-tenancy.md` — schema-per-tenant.
-- `0003-partitioning-and-indexes.md` — monthly range partitions, BRIN + composite.
+- `0003-partitioning-and-indexes.md` — monthly range partitions, measured composite indexes.
 - `0004-mock-rest-source.md` — bundled mock API, no real third-party claims.
 - `0005-metabase-agpl.md` — AGPL implications of shipping Metabase.
 - `0006-scd2-strategy.md` — SCD2 for customer and product history.
@@ -164,6 +165,7 @@ Each significant decision has an ADR in `docs/adr/`:
 - `0008-currency-semantics.md` - ARS revenue, USD revenue and margin units.
 - `0009-metabase-provisioning.md` - REST provisioning and tenant isolation.
 - `0010-performance-indexes.md` - measured fact and mart indexes.
+- `0011-drop-unused-brin-indexes.md` - BRIN removal after direct measurement.
 
 ## 10. What "done" means
 
