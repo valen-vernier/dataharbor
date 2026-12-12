@@ -34,7 +34,7 @@ jobs:
           mkdir -p "$DAGSTER_HOME"
           python -m dagster definitions validate -m orchestration.definitions
       - name: Unit tests
-        run: pytest --cov --cov-report=xml --cov-report=term
+        run: pytest -m "not integration" --cov --cov-report=xml --cov-report=term
       - name: Generate small dataset (artifact)
         run: python -m generator --order-lines 2000 --months 12 --out-dir artifacts/data
       - uses: actions/upload-artifact@v4
@@ -175,7 +175,12 @@ jobs:
           python -m bi.provision --all
           pytest -m integration tests/test_bi_provision.py tests/test_tenant_bootstrap.py
       - name: Golden, idempotency, SCD2, defect-manifest tests
-        run: pytest -m integration --cov --cov-report=xml
+        run: |
+          pytest -m integration --cov --cov-report=xml -rs | tee integration.txt
+          if grep -qE "[0-9]+ skipped" integration.txt; then
+            echo "Integration tests were skipped; this is not allowed in CI." >&2
+            exit 1
+          fi
       - name: Upload artifacts
         if: always()
         uses: actions/upload-artifact@v4
