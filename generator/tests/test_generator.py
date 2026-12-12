@@ -148,6 +148,7 @@ def test_product_category_change_creates_version(tmp_path: Path) -> None:
         by_product.setdefault(row["product_id"], set()).add(row["category"])
     assert any(len(categories) >= 2 for categories in by_product.values())
 
+
 def test_generated_unit_prices_are_plausible_per_currency(tmp_path: Path) -> None:
     generate(_config(tmp_path))
     prices: dict[str, list[float]] = {"ARS": [], "USD": []}
@@ -162,5 +163,11 @@ def test_generated_unit_prices_are_plausible_per_currency(tmp_path: Path) -> Non
 
     assert len(prices["ARS"]) > 100
     assert len(prices["USD"]) > 5
+    assert all(price > 0 for price in prices["ARS"] + prices["USD"])
     assert 1_000 < statistics.median(prices["ARS"]) < 1_000_000
     assert 1 < statistics.median(prices["USD"]) < 1_000
+
+    normal_ars = [price for price in prices["ARS"] if 200 < price < 500_000]
+    normal_usd = [price for price in prices["USD"] if 0.2 < price < 500]
+    assert len(normal_ars) / len(prices["ARS"]) > 0.9
+    assert len(normal_usd) / len(prices["USD"]) > 0.9

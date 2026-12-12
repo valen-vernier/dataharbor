@@ -11,7 +11,7 @@ until an ADR changes it.
 | Raw | `raw` | append-only tables | technical columns only, no business logic |
 | Staging | `staging` | views/tables | typed, normalized, deduplicated |
 | Core | `core` | tables + snapshots | Kimball star schema |
-| Marts | `marts` | tables + materialized views | business metrics |
+| Marts | `marts` | dbt tables | business metrics |
 | Meta | `meta` | tables | runs, rejected rows, drift, DQ |
 
 Every raw table carries the technical columns:
@@ -99,9 +99,13 @@ A unique constraint on `(_source, _batch_id, _row_hash)` makes reloads a no-op.
   | `margin_amount` | ARS | `amount_ars - cost_amount`. |
   | `fx_rate_to_ars` | ARS per transaction-currency unit | ARS units per one unit of `currency_code` on `order_date`. |
   | `amount_ars` | ARS | `net_amount * fx_rate_to_ars`; canonical revenue measure. |
-  | `amount_usd` | USD | `amount_ars / USD rate_to_ars` for the same date. |
+  | `amount_usd` | USD-equivalent | `amount_ars / USD rate_to_ars` for the same date. This is populated for **every** line, including ARS-denominated lines. |
 - **Do not add `gross_amount` or `net_amount` across currencies.** They are
-  transaction-currency measures; use `amount_ars` or `amount_usd` for totals.
+  transaction-currency measures; use `amount_ars` for the canonical total.
+- `sum(amount_usd)` is a **USD-equivalent total across all lines**, not only
+  revenue originally denominated in USD. For USD-denominated revenue, use
+  `mart_sales_currency.revenue_usd_denominated_ars` or filter
+  `fact_sales.currency_code = 'USD'` before converting to USD.
 - Quality flags: `is_negative_quantity`, `is_price_outlier` (unit price,
   normalized to ARS, deviates more than 50% from the product base price at
   `order_date`), `is_missing_customer`, `is_missing_product`,
@@ -117,8 +121,14 @@ A unique constraint on `(_source, _batch_id, _row_hash)` makes reloads a no-op.
 - **Grain**: one row per **payment** (`payment_id`).
 - Partitioned monthly by `payment_date`.
 - Foreign keys: `date_sk`, `customer_sk`, `currency_sk`.
-- Measures: `amount`, `fx_rate_to_ars`, `amount_ars`, `amount_usd`.
 - Attributes: `order_id`, `payment_method`, `status`.
+- Measures and their currency:
+  | Column | Currency | Definition |
+  |--------|----------|------------|
+  | `amount` | transaction currency | Payment amount in `currency_code`. |
+  | `fx_rate_to_ars` | ARS per transaction-currency unit | ARS units per one unit of `currency_code` on `payment_date`. |
+  | `amount_ars` | ARS | `amount * fx_rate_to_ars`; canonical payment total. |
+  | `amount_usd` | USD-equivalent | `amount_ars / USD rate_to_ars` on `payment_date`; populated for every payment. |
 
 ### `core.fact_inventory_snapshot`
 
@@ -126,26 +136,41 @@ A unique constraint on `(_source, _batch_id, _row_hash)` makes reloads a no-op.
   snapshot).
 - Partitioned monthly by `snapshot_date`.
 - Foreign keys: `date_sk`, `product_sk`, `store_sk`.
-- Measures: `quantity_on_hand`, `unit_cost`, `inventory_value`.
+- Measures and their currency:
+  | Column | Currency | Definition |
+  |--------|----------|------------|
+  | `quantity_on_hand` | units | Snapshot stock quantity. |
+  | `unit_cost` | ARS/unit | Product cost at the snapshot date; costs are stored in ARS. |
+  | `inventory_value` | ARS | `quantity_on_hand * unit_cost`. |
 
 ## 5. Currency conversion
 
-- `seed_exchange_rates(date, currency_code, rate_to_ars)` stores ARS units per
-  one unit of the transaction currency. ARS rows use `1.0`; USD rows use the
-  USD/ARS rate for the order date.
+- `dbt/seeds/exchange_rates.csv` (`seed_exchange_rates`) contains **USD-only**
+  monthly observations: `date`, `currency_code = 'USD'`, `rate_to_ars`, where
+  the rate is ARS units per one USD.
+- `staging.stg_seed__exchange_rates_daily` expands the seed to one row per
+  calendar day between `date_start` and `date_end`: ARS rows are generated with
+  `rate_to_ars = 1.0`; USD rows carry forward the most recent seed observation
+  on or before that day.
 - `fact_sales.amount_ars = net_amount * fx_rate_to_ars`.
 - `fact_sales.amount_usd = amount_ars / rate_usd_ars` using the same date's USD
   rate. A USD sale therefore has `amount_usd` equal to its transaction-currency
-  `net_amount`.
-- Missing rate falls back to the most recent prior rate; if none exists,
-  `fx_rate_to_ars` defaults to `1.0`, the row is flagged with
-  `is_missing_fx_rate`, and a DQ alert is raised (no silent data loss).
+  `net_amount`; an ARS sale also has a USD-equivalent `amount_usd`.
+- Facts join the staging table on the exact event date. If the date is outside
+  the generated calendar, or no prior USD seed rate exists, `fx_rate_to_ars`
+  defaults to `1.0`, the row is flagged with `is_missing_fx_rate`, and a DQ
+  alert is raised (no silent data loss).
+- The standard and performance datasets were cross-checked directly: ARS- and
+  USD-denominated revenue was reconciled separately and the totals are recorded
+  in `docs/PROJECT_FACTS.md`.
 
 ### 5.1 Canonical revenue rule
 
 `core.fact_sales` has **no `revenue` column**. Its revenue measures are
-`amount_ars` (canonical total) and `amount_usd` (USD total). The transaction-
-currency `net_amount` must not be summed across ARS and USD rows.
+`amount_ars` (canonical ARS total) and `amount_usd` (USD-equivalent total across
+all lines). The transaction-currency `net_amount` must not be summed across ARS
+and USD rows. USD-denominated revenue is exposed separately through
+`mart_sales_currency.revenue_usd_denominated_ars`.
 
 In `marts`, every unqualified revenue or margin metric is in **ARS**:
 
@@ -172,13 +197,13 @@ suffix is preferred in new SQL. Shares and percentages are unitless ratios.
 | `mart_sales_daily` | `margin` | ARS | `sum(margin_amount)` |
 | `mart_sales_daily` | `margin_pct` | ratio | `margin / revenue` |
 | `mart_sales_daily` | `revenue_ars` | ARS | `sum(amount_ars)`; explicit alias of `revenue` |
-| `mart_sales_daily` | `revenue_usd` | USD | `sum(amount_usd)` |
+| `mart_sales_daily` | `revenue_usd` | USD-equivalent | `sum(amount_usd)` across all lines |
 | `mart_sales_monthly` | `revenue` | ARS | `sum(amount_ars)` |
 | `mart_sales_monthly` | `margin` | ARS | `sum(margin_amount)` |
 | `mart_sales_monthly` | `margin_pct` | ratio | `margin / revenue` |
 | `mart_sales_monthly` | `avg_ticket` | ARS | `revenue / order_count` |
 | `mart_sales_monthly` | `revenue_ars` | ARS | `sum(amount_ars)`; explicit alias of `revenue` |
-| `mart_sales_monthly` | `revenue_usd` | USD | `sum(amount_usd)` |
+| `mart_sales_monthly` | `revenue_usd` | USD-equivalent | `sum(amount_usd)` across all lines |
 | `mart_product_margin` | `revenue` | ARS | `sum(amount_ars)` |
 | `mart_product_margin` | `cost` | ARS | `sum(cost_amount)` |
 | `mart_product_margin` | `margin` | ARS | `sum(margin_amount)` |
@@ -192,7 +217,7 @@ suffix is preferred in new SQL. Shares and percentages are unitless ratios.
 | `mart_sales_currency` | `revenue_ars_denominated` | ARS | ARS-converted revenue from rows whose transaction currency is ARS |
 | `mart_sales_currency` | `revenue_usd_denominated_ars` | ARS | ARS-converted revenue from rows whose transaction currency is USD |
 | `mart_sales_currency` | `revenue_ars` | ARS | `sum(amount_ars)` across both currencies |
-| `mart_sales_currency` | `revenue_usd` | USD | `sum(amount_usd)` across both currencies |
+| `mart_sales_currency` | `revenue_usd` | USD-equivalent | `sum(amount_usd)` across both currencies |
 | `mart_sales_currency` | `usd_share` | ratio | `revenue_usd_denominated_ars / revenue_ars` |
 | `mart_inventory` | `unit_cost` | ARS/unit | Latest snapshot unit cost |
 | `mart_inventory` | `inventory_value` | ARS | `quantity_on_hand * unit_cost` |
