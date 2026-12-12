@@ -158,10 +158,93 @@ docker exec dh-test-pg psql -U postgres -d dataharbor_perf -c "analyze marts.mar
 cmd /c "docker exec -i dh-test-pg psql -U postgres -d dataharbor_perf -P pager=off -v ON_ERROR_STOP=1 < docs\perf\explain-queries.sql > docs\perf\after-mart-indexes.txt"
 ```
 
+## Queries
+
+Each query below is executed once to warm it, then measured with five warm runs
+and three cold runs; the Results table reports the medians. The benchmark wraps
+every statement in `EXPLAIN (ANALYZE, BUFFERS)`.
+
+```sql
+-- Q1 fact_sales: one year, partition pruning + aggregate
+SELECT
+    date_trunc('month', order_date) AS month,
+    round(sum(amount_ars), 2) AS revenue_ars
+FROM core.fact_sales
+WHERE order_date >= DATE '2026-01-01' AND order_date < DATE '2027-01-01'
+GROUP BY 1
+ORDER BY 1;
+
+-- Q2 fact_sales: selective product_sk lookup
+SELECT
+    count(*) AS lines,
+    round(sum(amount_ars), 2) AS revenue_ars
+FROM core.fact_sales
+WHERE product_sk = 202872479643300484;
+
+-- Q3 fact_sales: order_id lookup
+SELECT
+    order_id,
+    count(*) AS lines,
+    round(sum(amount_ars), 2) AS revenue_ars
+FROM core.fact_sales
+WHERE order_id = 'ORD000000035'
+GROUP BY order_id;
+
+-- Q4 fact_sales: store + one month
+SELECT
+    order_date,
+    round(sum(amount_ars), 2) AS revenue_ars
+FROM core.fact_sales
+WHERE
+    store_sk = 578677625874587664
+    AND order_date >= DATE '2026-11-01'
+    AND order_date < DATE '2026-12-01'
+GROUP BY order_date
+ORDER BY order_date;
+
+-- Q5 fact_payments: order_id lookup
+SELECT
+    count(*) AS payments,
+    round(sum(amount_ars), 2) AS paid_ars
+FROM core.fact_payments
+WHERE order_id = 'ORD000000035';
+
+-- Q6 fact_inventory_snapshot: product + store latest
+SELECT
+    snapshot_date,
+    quantity_on_hand,
+    inventory_value
+FROM core.fact_inventory_snapshot
+WHERE product_sk = 155716119501020455 AND store_sk = 416221417832341740
+ORDER BY snapshot_date DESC
+LIMIT 1;
+
+-- Q7 mart_sales_daily: store + one month dashboard range
+SELECT *
+FROM marts.mart_sales_daily
+WHERE store_id = 'ST001'
+    AND order_date >= DATE '2026-11-01'
+    AND order_date < DATE '2026-12-01'
+ORDER BY order_date;
+
+-- Q8 mart_sales_monthly: store + year dashboard filter
+SELECT *
+FROM marts.mart_sales_monthly
+WHERE store_id = 'ST001' AND month_yyyymm >= '2026-01' AND month_yyyymm <= '2026-12'
+ORDER BY month_sort;
+
+-- Q9 mart_product_margin: product dashboard filter
+SELECT *
+FROM marts.mart_product_margin
+WHERE product_id = 'PROD0470' AND month_yyyymm >= '2026-01'
+ORDER BY month_yyyymm;
+```
+
 ## Results
 
-Final medians use five warm runs and three database-process-cold runs from
-`benchmark-results.json`. Times are milliseconds from `Execution Time`.
+Each of Q1-Q9 uses five warm runs and three database-process-cold runs from
+`benchmark-results.json`; the table reports the median. Times are milliseconds
+from `Execution Time`.
 
 | Query | Warm median | Cold median | Plan and index |
 |-------|------------:|------------:|----------------|
