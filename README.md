@@ -3,6 +3,9 @@
 > Mini data warehouse llave en mano para PyMEs — *a turnkey mini data warehouse
 > for SMEs*.
 
+**Sitio:** <https://valen-vernier.github.io/dataharbor/> · **Código:**
+<https://github.com/valen-vernier/dataharbor>
+
 **Estado:** v1.0.0. Plan por fases en `AGENTS.md`; diseño en
 `docs/ARCHITECTURE.md` y `docs/DATA_MODEL.md`; métricas verificadas y comandos
 que las producen en `docs/PROJECT_FACTS.md`.

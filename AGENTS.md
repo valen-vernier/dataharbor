@@ -104,7 +104,7 @@ still run pure-Python unit tests with `pytest ingestion generator`.
 | 6 | Metabase provisioning + Spanish dashboards + multi-tenant bootstrap | done |
 | 7 | Performance: partitioning, measured indexes, materialization, EXPLAIN before/after | done |
 | 8 | Verification: CI + smoke green, assertion audit, PROJECT_FACTS | done |
-| 9 | Packaging: README ES/EN, demo, commercial docs, CV entry, landing, release | pending |
+| 9 | Packaging: README ES/EN, demo, commercial docs, CV entry, landing, release | done |
 
 Status values are updated at the end of each phase in the same commit that
 closes the phase.
