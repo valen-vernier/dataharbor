@@ -37,3 +37,7 @@ Thumbs.db
 # Docker / local state
 ops/.pgdata/
 *.log
+
+# Local test / CI artifacts
+.pytest-mockapi.pid
+smoke.txt
