@@ -66,21 +66,24 @@ $env:DH_API_TOKEN="demo-token"
 
 ## Continuous integration
 
-Verified on 2026-12-12 against `HEAD` `093d687` (GitHub Actions run
-`48929849456`); every job passed:
+Verified on 2026-12-12 against `HEAD` `e9f5005` (GitHub Actions run
+`48938891760`); every job passed:
 
 | Job | Evidence |
 |-----|----------|
-| Python lint, types, unit tests | ruff clean, mypy `53 source files`, `61 passed, 18 deselected` |
+| Python lint, types, unit tests | ruff clean, mypy `53 source files`, `64 passed, 18 deselected` |
 | Integration (Postgres) | `18 passed` with `0 skipped`; dbt `PASS=168`; Metabase `database=2 collection=5 cards=17 dashboards=5` |
 | sqlfluff + dbt parse | SQLFluff clean, dbt parse ok |
 | Docker build | image built |
 | Docker Compose smoke | pipeline exit `0`; `SMOKE OK`; DQ `13 pass, 1 warn, 0 fail` |
-| Secret scan | gitleaks clean |
+| Secret scan | gitleaks clean on the pushed range (5 commits) and on full history (42 commits) |
 
 The integration step fails the job when any test is skipped
 (`grep -qE "[0-9]+ skipped"`), so environment-gated `pytest.skip` branches cannot
-hide coverage loss. Only the Node.js 20 deprecation warnings remain.
+hide coverage loss. The secret-scan job checks out with `fetch-depth: 0`, runs the
+gitleaks action for the pushed range, and then runs
+`gitleaks detect --source . --log-opts=--all` so the whole history is covered.
+Only the Node.js 20 deprecation warnings remain.
 
 ## Assertion audit
 
@@ -96,6 +99,10 @@ the repository history. The only `|| true` in CI is the best-effort dashboard
 summary publisher, not a gate; there is no `continue-on-error`, `--exit-zero` or
 `--no-verify`. Skip markers are environment gates (missing warehouse, missing
 `DH_METABASE_URL`, missing `dagster`) and the integration job rejects any skip.
+The Makefile `pipeline` target no longer appends `|| true` to the DQ step, so a
+DQ `fail` exits non-zero; `tests/test_makefile.py` guards that recipe and
+`ingestion/tests/test_dq.py` covers both the warning-only exit `0` and the
+failing exit `1`.
 
 ## dbt build
 
@@ -170,13 +177,13 @@ without a database (or generated data).
 python -m pytest -m "not integration" -o addopts="" -q
 ```
 
-Result: `61 passed, 18 deselected` (unit job; zero skipped).
+Result: `64 passed, 18 deselected` (unit job; zero skipped).
 
 ```powershell
 python -m pytest -m integration -o addopts="" -q
 ```
 
-Result: `18 passed, 0 skipped, 61 deselected` against a live PostgreSQL and
+Result: `18 passed, 0 skipped, 64 deselected` against a live PostgreSQL and
 Metabase. The CI integration job fails if any integration test is skipped.
 
 The independent mart suite runs against the generated source files, not the
