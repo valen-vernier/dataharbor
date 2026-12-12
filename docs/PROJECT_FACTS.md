@@ -271,6 +271,14 @@ Standard dataset:
 
 - Total `amount_ars`: `175,521,074.93`.
 - USD-denominated revenue converted to ARS: `9,467,711.06` (`5.3941%` of total).
+- `amount_ars` includes USD-denominated orders: the USD share is `5.3941%` of the
+  total.
+- Recomputing each USD line as `net_amount * fx_rate_to_ars` gives `9,467,711.00`;
+  the stored `amount_ars` is `9,467,711.06`, a `0.06` ARS line-rounding
+  difference. The mart reconciliation uses `round(sum(amount_ars), 2)` and passes.
+- The USD rates applied to the standard dataset are the 2026 monthly observations
+  in `dbt/seeds/exchange_rates.csv`: `746.69` (2026-01) through `862.48`
+  (2026-12).
 - Total `amount_usd` is `216,990.03`; it is the USD-equivalent of **all** lines,
   not only USD-denominated orders.
 - The old mixed-currency total `166,065,134.97` equals ARS local
